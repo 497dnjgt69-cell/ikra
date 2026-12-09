@@ -93,3 +93,13 @@ body.memo-active #prayerelapsed {
 
 .controls #finish-stopwatch { width:auto; white-space:nowrap; }
 @media (max-width:690px) { .hero .controls { flex-wrap:wrap; max-width:100%; } }
+
+/* Hover lifts only the dock glyph; the hit target and selected state stay put. */
+@media (hover:hover) and (pointer:fine) {
+  body .app .dock .button:hover { transform:none; border-color:transparent; }
+  body .app .dock .button:hover:not([aria-expanded="true"]) { background:transparent; box-shadow:none; }
+  body .app .dock .button:hover svg { transform:scale(1.18); opacity:1; }
+}
+@media (prefers-reduced-motion:reduce) {
+  body .app .dock .button:hover svg { transform:none; }
+}
