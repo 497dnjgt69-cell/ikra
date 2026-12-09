@@ -87,12 +87,21 @@ export default function initialize({ getWidgetPositions }) {
       minimize.setAttribute("aria-label", "Küçült");
       minimize.title = "Küçült";
       minimize.onclick = () => {
+        if (id === "prayer") {
+          const collapsed = card.classList.toggle("prayer-collapsed");
+          minimize.textContent = collapsed ? "⌄" : "−";
+          minimize.setAttribute("aria-expanded", String(!collapsed));
+          minimize.setAttribute("aria-label", collapsed ? "Paneli genişlet" : "Küçült");
+          minimize.title = collapsed ? "Paneli genişlet" : "Küçült";
+          return;
+        }
         const dialog = card.closest("dialog");
         const toggle = id === "heatmap" ? $('.dock [aria-controls="progress-card"]') : $(id === "prayer" ? "#peek-toggle" : "#anki-toggle");
         if (dialog?.open) window.closePanel(dialog);
         else if (toggle?.getAttribute("aria-expanded") === "true") toggle.click();
         toggle?.focus({preventScroll:true});
       };
+      if (id === "prayer") minimize.setAttribute("aria-expanded", "true");
       heading.append(handle, minimize);
       card.prepend(heading);
       let drag = null,
@@ -180,7 +189,7 @@ export default function initialize({ getWidgetPositions }) {
       });
       function restore() {
         if (saved[id]) {
-          card.style.width = Math.min(250, innerWidth - 16) + "px";
+          card.style.width = Math.min(card.id === "prayer-peek" ? 380 : 250, innerWidth - 16) + "px";
           card.classList.add("floating-widget");
           place(saved[id].x * innerWidth, saved[id].y * innerHeight);
         }
@@ -200,7 +209,7 @@ export default function initialize({ getWidgetPositions }) {
     addEventListener("resize", () =>
       active.forEach(({ card, place }) => {
         if (card.classList.contains("floating-widget")) {
-          card.style.width = Math.min(250, innerWidth - 16) + "px";
+          card.style.width = Math.min(card.id === "prayer-peek" ? 380 : 250, innerWidth - 16) + "px";
           const r = card.getBoundingClientRect();
           place(r.left, r.top);
         }

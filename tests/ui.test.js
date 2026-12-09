@@ -161,6 +161,14 @@ for (const width of [1440, 390])
       $(toggle).click(); await flush();
       assert.equal($(toggle).getAttribute('aria-expanded'),'true');
       $('#'+card+' .widget-minimize').click(); await flush();
+      if (card === 'prayer-peek') {
+        assert.equal($('#'+card).classList.contains('prayer-collapsed'),true);
+        assert.equal($(toggle).getAttribute('aria-expanded'),'true');
+        $('#'+card+' .widget-minimize').click(); await flush();
+        assert.equal($('#'+card).classList.contains('prayer-collapsed'),false);
+        $(toggle).click(); await flush();
+        continue;
+      }
       assert.equal($(toggle).getAttribute('aria-expanded'),'false');
       assert.equal($('#'+card).classList.contains('hidden'),true);
       $(toggle).click(); await flush();

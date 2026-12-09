@@ -1,0 +1,44 @@
+/* Prayer panel: shared geometry, palette follows the selected theme. */
+#prayer-peek{--pp-surface:var(--card);--pp-accent:#41658c;--pp-tint:#8ea9c51a;--pp-warm:#a86d23;box-sizing:border-box;text-align:left;border-radius:22px;padding:18px;width:380px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 120px);overflow:auto;color:var(--fg);border:1px solid var(--line)}
+body[data-theme=dark] #prayer-peek{--pp-surface:#131b29;--pp-accent:#9cc3ff;--pp-tint:#9cc3ff14;--pp-warm:#f0b45a;background:var(--pp-surface);color:#e8edf5;--muted:#9aa6b8;--line:#ffffff16;box-shadow:0 20px 50px #0005}
+body[data-theme=nature] #prayer-peek{--pp-accent:#466b4f;--pp-tint:#567d6114}
+.widget-stack #prayer-peek{width:380px;max-width:calc(100vw - 24px);align-self:flex-end;padding:18px}
+#prayer-peek .widget-heading{margin-bottom:4px;gap:8px}
+#prayer-peek .widget-handle{font-size:15px;letter-spacing:0;text-transform:none;flex:1;min-height:36px;margin:0;color:inherit}
+#prayer-peek .widget-minimize{width:36px;min-height:36px;border:1px solid var(--line);border-radius:10px;color:var(--muted);background:transparent;cursor:pointer;flex:none}
+#peek-location{font-size:11px;color:var(--muted);margin:0 0 16px;line-height:1.6;overflow-wrap:anywhere}
+#prayer-peek .prayer-hero{border:1px solid var(--line);border-radius:17px;background:var(--pp-tint);padding:18px;margin:0 0 14px}
+.prayer-eyebrow{font-size:10px;letter-spacing:.12em;color:var(--pp-accent);font-weight:600;margin-bottom:10px}
+.prayer-upcoming{font-size:22px;font-weight:600;letter-spacing:-.03em}
+.prayer-countdown{font-size:clamp(20px,5.5vw,30px);font-weight:500;letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin:16px 0 18px;white-space:nowrap}
+.prayer-progress-label{font-size:11px;color:var(--muted);margin-bottom:7px}
+#peek-progress{display:block;width:100%;height:4px;border:0;border-radius:4px;overflow:hidden;accent-color:var(--pp-accent);background:var(--line)}
+#peek-progress[hidden]{display:none}
+#peek-progress::-webkit-progress-bar{background:var(--line)}
+#peek-progress::-webkit-progress-value{background:var(--pp-accent);border-radius:4px}
+.prayer-timeline{position:relative;height:6px;border-radius:6px;background:var(--line);margin-top:22px}
+.prayer-tick{position:absolute;top:-2px;width:2px;height:10px;background:var(--pp-accent);opacity:.5}
+.prayer-kerahat{position:absolute;top:0;height:6px;background:var(--pp-warm);border-radius:3px}
+.prayer-now{position:absolute;top:-2px;width:10px;height:10px;border-radius:50%;background:var(--pp-accent);transform:translateX(-50%);box-shadow:0 0 0 3px var(--pp-surface)}
+.prayer-timeline-labels{display:flex;justify-content:space-between;gap:5px;font-size:9px;color:var(--muted);margin-top:9px}
+#peek-timeline-key{color:var(--pp-warm)}
+#prayer-peek #peek-times{gap:4px}
+#prayer-peek #peek-times .prayer{position:relative;border:1px solid transparent;border-radius:13px;padding:11px 10px;transition:background .2s;color:inherit}
+#prayer-peek #peek-times .prayer b{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500;color:inherit}
+#prayer-peek #peek-times .prayer>span{font-size:15px;font-weight:500;color:inherit}
+.prayer-row-icon{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;flex:none;border-radius:10px;background:var(--pp-tint);color:var(--pp-accent)}
+.prayer-row-icon svg{width:18px;height:18px}
+#prayer-peek #peek-times .prayer-current{background:var(--pp-tint);border-color:var(--line)}
+#prayer-peek #peek-times .next-up{background:var(--pp-tint);box-shadow:none;color:var(--pp-accent)}
+#prayer-peek #peek-times .prayer-past{color:var(--muted)}
+#prayer-peek #peek-times .prayer[data-status] b::after{content:attr(data-status);font-size:9px;border-radius:20px;padding:3px 6px;background:var(--pp-tint);color:var(--pp-accent);white-space:nowrap}
+#prayer-peek #peek-times .prayer>.kerahat-inline{color:var(--pp-warm);margin:3px 0 0 42px;font-size:10px}
+#prayer-peek #peek-config{margin-top:16px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;box-shadow:none;font-size:12px;color:inherit}
+#prayer-peek .prayer-rotating{margin-top:14px}
+#prayer-peek.has-next-prayer:not(.prayer-collapsed) #next-prayer{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#prayer-peek.prayer-collapsed>:not(.widget-heading):not(#next-prayer){display:none!important}
+#prayer-peek.prayer-collapsed #next-prayer{margin:6px 0 0;font-size:15px;color:var(--pp-accent);border:0;padding:0;background:none}
+#prayer-peek button:focus-visible{outline:2px solid var(--pp-accent);outline-offset:3px}
+@media(hover:hover){#prayer-peek #peek-times .prayer:hover{background:var(--pp-tint)}}
+@media(max-width:690px),(max-width:960px) and (pointer:coarse){.mobile-widget-dialog #prayer-peek{max-width:100%;max-height:none;padding:4px;overflow:visible}.mobile-widget-dialog #prayer-peek .widget-heading{justify-content:flex-end}.mobile-widget-dialog #prayer-peek .prayer-hero{padding:16px}.mobile-widget-dialog #prayer-peek .widget-minimize{min-width:44px;min-height:44px}}
+@media(prefers-reduced-motion:reduce){#prayer-peek *{transition:none!important}}

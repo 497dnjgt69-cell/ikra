@@ -51,6 +51,7 @@
     <link rel="stylesheet" href="./css/refinements.css" />
     <link rel="stylesheet" href="./css/navigation.css" />
     <link rel="stylesheet" href="./css/mobile.css" />
+    <link rel="stylesheet" href="./css/prayer-panel.css" />
     <link rel="manifest" href="./manifest.webmanifest?v=2" />
     <meta name="theme-color" content="#e9eef5" />
     <meta name="application-name" content="IKRA" />
@@ -570,6 +571,15 @@
           <div id="peek-location" class="quiet"></div>
           <div id="fajr-end-peek" class="fajr-end" role="status"></div>
           <div id="next-prayer" class="next-prayer" role="status"></div>
+          <div class="prayer-hero">
+            <div id="peek-eyebrow" class="prayer-eyebrow"></div>
+            <div id="peek-upcoming" class="prayer-upcoming"></div>
+            <div id="peek-countdown" class="prayer-countdown" aria-live="off"></div>
+            <div id="peek-progress-label" class="prayer-progress-label"></div>
+            <progress id="peek-progress" max="100" value="0" aria-label="Vakit ilerlemesi"></progress>
+            <div id="peek-timeline" class="prayer-timeline" aria-hidden="true"></div>
+            <div class="prayer-timeline-labels"><span>00:00</span><span id="peek-timeline-key"></span><span>24:00</span></div>
+          </div>
           <div id="peek-times" class="prayergrid"></div>
           <button id="peek-config" class="button">
             Konum ve vakit ayarları
