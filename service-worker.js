@@ -1,4 +1,4 @@
-const CACHE = "ikra-v1.20.4";
+const CACHE = "ikra-v1.20.5";
 
 const CORE = [
   "./",
@@ -22,12 +22,12 @@ const CORE = [
   "./css/notifications.css",
   "./css/prayer-focus.css",
   "./css/prayer-hub.css",
+  "./css/prayer-panel.css",
   "./css/refinements.css",
   "./css/release-notes.css",
   "./css/workspace.css",
   "./js/app.js",
   "./js/bootstrap.js",
-  "./js/ui/kerahat.js",
   "./js/config/features.js",
   "./js/config/places.js",
   "./js/config/push.js",
@@ -91,6 +91,7 @@ const CORE = [
   "./js/ui/anki.js",
   "./js/ui/clock.js",
   "./js/ui/dock-customizer.js",
+  "./js/ui/kerahat.js",
   "./js/ui/library.js",
   "./js/ui/memo.js",
   "./js/ui/mini-player.js",
@@ -100,6 +101,7 @@ const CORE = [
   "./js/ui/prayer-controls.js",
   "./js/ui/prayer-hub.js",
   "./js/ui/prayer-layout.js",
+  "./js/ui/prayer-panel.js",
   "./js/ui/prayer-picker.js",
   "./js/ui/prayer.js",
   "./js/ui/progress-widget.js",

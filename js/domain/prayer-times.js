@@ -67,6 +67,7 @@ export function getNextPrayer(d, now) {
         name,
         time,
         minutes: Math.ceil((epoch - now) / 60000),
+        seconds: Math.max(0, Math.ceil((epoch - now) / 1000)),
         tomorrow: false,
       };
   }
@@ -80,6 +81,7 @@ export function getNextPrayer(d, now) {
       name: "Sabah",
       time,
       minutes: Math.max(0, Math.ceil((epoch - now) / 60000)),
+      seconds: Math.max(0, Math.ceil((epoch - now) / 1000)),
       tomorrow: true,
     };
   }

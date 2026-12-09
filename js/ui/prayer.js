@@ -1,3 +1,4 @@
+import { updatePrayerPanel, prayerIcon } from "./prayer-panel.js";
 import { t, bilingual, localizedText } from "../i18n/bindings.js";
 import { updateKerahat } from "./kerahat.js";
 import { $ } from "../shared/dom.js";
@@ -22,6 +23,7 @@ export function createPrayerView({ store, times }) {
     updateKerahat({store,times});
     const next = times.next();
     const wall = times.wall();
+    updatePrayerPanel({store, times, next, wall});
     localizedText(el, () => {
       if (!next) return t(store.state.prayerDate !== wall.date
         ? "Güncel vakitleri getirerek kalan süreyi gör."
@@ -106,8 +108,13 @@ export function createPrayerView({ store, times }) {
         label = document.createElement("b"),
         time = document.createElement("span");
       box.className = "prayer";
+      box.dataset.prayer = n;
       label.textContent = n;
       time.textContent = store.state.prayerTimes[n] || "—";
+      const icon = document.createElement("i");
+      icon.className = "prayer-row-icon";
+      icon.innerHTML = prayerIcon(n);
+      label.prepend(icon);
       box.append(label, time);
       grid.append(box);
     });
