@@ -2,14 +2,32 @@ export default function initialize() {
   (() => {
     // Edit this release record and its dictionary entries for future announcements.
     const release = {
-      version: "1.18.0", title: "Çalışman, kendi ritminde.",
-      intro: "Odak, Memo ve günlük kullanım için küçük kolaylıklar.",
-      features: [
-        {icon:"sparkle",title:"Kronometre ile serbest odak",text:"Geri sayım veya kronometre seç; süresiz çalış, bitirince kaydet."},
-        {icon:"leaf",title:"Memo ile ezber ve tekrar",text:"Metinlerini ezberle, kategorilere ayır ve tekrarlarını takip et."},
-        {icon:"arrow",title:"Kontroller elinin altında",text:"Sabit alt menü, ortalanmış sayaç, elle süre girişi ve oklar. Kartları − ile küçült."}
-      ]
-    };
+  "version": "1.21.2",
+  "title": "Çalışma alanına yeni dokunuşlar.",
+  "intro": "9 Aralık · Bugünkü yenilikler ve düzeltmeler.",
+  "features": [
+    {
+      "icon": "sparkle",
+      "title": "Yapışkan not ve yapılacaklar",
+      "text": "Sol Araçlar menüsünden not al; kalın, italik, üstü çizili yazı ve listeler kullan. Görevlerini işaretle."
+    },
+    {
+      "icon": "leaf",
+      "title": "Tebeşir efektli kara tahta",
+      "text": "Renkli tebeşirlerle çiz; silgi, geri al ve yinele araçlarını kullan. İki paneli de taşı, küçült; notların ve çizimlerin otomatik kaydolsun."
+    },
+    {
+      "icon": "arrow",
+      "title": "Daha sade odak ve alt menü",
+      "text": "Başlat merkezde; sıfırla, atla ve mini pencere üç nokta menüsünde. Bitir ve kaydet oturum başlayınca görünür. Alt menüde üzerine gelince yalnızca simge büyür; mola başlığındaki çakışma giderildi."
+    },
+    {
+      "icon": "leaf",
+      "title": "Yenilenen namaz paneli ve gündüz sesi",
+      "text": "Namaz paneli daha kompakt ve ferah; görünür kaydırma çubuğu ve yüzde göstergesi kaldırıldı. Gündüz temasının sesi daha sakin ve yumuşak."
+    }
+  ]
+};
     const seenKey = "ikra-release-seen:" + release.version;
     const paths = {
       leaf: "M20 4C12 3 5 6 5 12a6 6 0 0 0 6 6c6 0 9-7 9-14ZM4 21l11-11m-7 7v-5m3 2h5",

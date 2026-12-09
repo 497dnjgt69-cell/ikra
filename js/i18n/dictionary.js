@@ -1,6 +1,17 @@
 export default function initialize() {
   (() => {
     const dictionary = {
+      "Çalışma alanına yeni dokunuşlar.": "Fresh touches for your workspace.",
+      "9 Aralık · Bugünkü yenilikler ve düzeltmeler.": "December 9 · Today's improvements and fixes.",
+      "Yapışkan not ve yapılacaklar": "Sticky notes and tasks",
+      "Sol Araçlar menüsünden not al; kalın, italik, üstü çizili yazı ve listeler kullan. Görevlerini işaretle.": "Take notes from the left Tools menu with bold, italic, strikethrough and lists. Check off tasks.",
+      "Tebeşir efektli kara tahta": "Chalkboard",
+      "Renkli tebeşirlerle çiz; silgi, geri al ve yinele araçlarını kullan. İki paneli de taşı, küçült; notların ve çizimlerin otomatik kaydolsun.": "Draw with colored chalk, erase, undo and redo. Move or minimize both panels; notes and drawings save automatically.",
+      "Daha sade odak ve alt menü": "Simpler focus controls and dock",
+      "Başlat merkezde; sıfırla, atla ve mini pencere üç nokta menüsünde. Bitir ve kaydet oturum başlayınca görünür. Alt menüde üzerine gelince yalnızca simge büyür; mola başlığındaki çakışma giderildi.": "Start stays central; reset, skip and mini window are in the three-dot menu. Finish and save appears after starting. Only dock icons grow on hover; overlapping break labels are fixed.",
+      "Yenilenen namaz paneli ve gündüz sesi": "Refreshed prayer panel and daytime sound",
+      "Namaz paneli daha kompakt ve ferah; görünür kaydırma çubuğu ve yüzde göstergesi kaldırıldı. Gündüz temasının sesi daha sakin ve yumuşak.": "A more compact, spacious prayer panel without a visible scrollbar or percentage display. The daytime theme now sounds softer and calmer.",
+
       "Kitaplık": "Library",
       "Bir sayfa daha.": "One more page.",
       "Kitaplarına yer aç.": "Make room for books.",

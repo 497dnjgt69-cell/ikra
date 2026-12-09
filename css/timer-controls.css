@@ -21,6 +21,8 @@ body:not(.prayer-active) .hero > #timerinfo:empty{visibility:hidden!important;pa
 @media(min-width:1101px){
  body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .hero{grid-template-rows:minmax(210px,1fr) auto minmax(170px,1fr)}
  body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .hero > #timerinfo{grid-area:1 / 1;align-self:end;justify-self:center;margin:0 0 14px}
+ body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .hero > #title{margin-bottom:64px}
+ body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .hero > #overline{margin-bottom:106px}
  body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .hero > #focus-style{margin-bottom:58px}
  body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .hero:has(#focus-style:not([hidden])) > #title{margin-bottom:126px}
  body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .hero:has(#focus-style:not([hidden])) > #overline{margin-bottom:168px}
