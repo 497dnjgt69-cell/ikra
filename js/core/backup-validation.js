@@ -118,12 +118,13 @@ export function normalizeBackup(payload, { fresh, isDateKey, names }) {
       throw Error("Sayaç süresi geçersiz.");
     if (n !== undefined) clean.durations[mode] = n;
   }
-  clean.theme = ["dark", "nature", "neumorphism"].includes(raw.theme)
+  clean.theme = ["dark", "nature", "neumorphism", "dynamic"].includes(raw.theme)
     ? raw.theme : "neumorphism";
   clean.mode = ["focus", "break", "long", "clock"].includes(raw.mode)
     ? raw.mode
     : "focus";
   clean.focusStyle = raw.focusStyle === "stopwatch" ? "stopwatch" : "countdown";
+  clean.clockFace = ["flip","crescent","hourglass"].includes(raw.clockFace) ? raw.clockFace : "flip";
   clean.clockView = !!raw.clockView;
   clean.auto = !!raw.auto;
   clean.sound = raw.sound !== false;

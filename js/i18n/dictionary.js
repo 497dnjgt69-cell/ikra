@@ -1,6 +1,13 @@
 export default function initialize() {
   (() => {
     const dictionary = {
+      "Dinamik mod": "Dynamic mode",
+      "Sayaç görünümü": "Timer appearance",
+      "Flip saat": "Flip clock",
+      "Hilal": "Crescent",
+      "Kum saati": "Hourglass",
+      "Geri sayımda süre geçtikçe dolar. Kronometre ve saat görünümünde rakamlar gösterilir.": "Fills as your countdown progresses. Stopwatch and clock views use digits.",
+
       "Çalışma alanına yeni dokunuşlar.": "Fresh touches for your workspace.",
       "9 Aralık · Bugünkü yenilikler ve düzeltmeler.": "December 9 · Today's improvements and fixes.",
       "Yapışkan not ve yapılacaklar": "Sticky notes and tasks",

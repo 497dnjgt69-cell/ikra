@@ -58,6 +58,13 @@ export default function initialize() {
       grid.append(label);
     });
     durations.append(grid);
+    const appearance = section("Sayaç görünümü");
+    const face = document.createElement("select");
+    face.id="clock-face";face.className="field";face.setAttribute("aria-label","Sayaç görünümü");
+    for(const [value,label] of [["flip","Flip saat"],["crescent","Hilal"],["hourglass","Kum saati"]]) face.add(new Option(label,value));
+    const hint=document.createElement("p");hint.className="detail-help";
+    hint.textContent="Geri sayımda süre geçtikçe dolar. Kronometre ve saat görünümünde rakamlar gösterilir.";
+    appearance.append(face,hint);
     const flow = section();
     flow.append(
       row(auto, "Otomatik devam", "Süre bitince sonraki sayacı başlat."),
@@ -114,6 +121,7 @@ export default function initialize() {
     saved.textContent = "Değişiklikler otomatik kaydedilir.";
     settings.replaceChildren(
       durations,
+      appearance,
       flow,
       soundSection,
       advanced,

@@ -4,7 +4,7 @@ export function createSettings({ store, access }) {
     setTheme(theme) {
       access.require(FEATURES.THEMES);
       if (theme === "light") theme = "neumorphism";
-      if (["dark", "nature", "neumorphism"].includes(theme))
+      if (["dark", "nature", "neumorphism", "dynamic"].includes(theme))
         store.update((d) => {
           d.theme = theme;
         });

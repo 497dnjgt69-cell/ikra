@@ -14,6 +14,7 @@ const tone = (t,at,freq,decay,weight,attack=0.008) => {
   return weight*Math.sin(2*Math.PI*freq*x)*smooth(x/attack)*Math.exp(-x/decay);
 };
 export function synthesizeThemeSound(theme,kind,rate) {
+  if(theme==='dynamic')theme='neumorphism';
   if(!durations[theme])theme='light';
   if(!soundKinds.includes(kind))kind='tap';
   const duration=durations[theme][kind], data=new Float32Array(Math.ceil(duration*rate));

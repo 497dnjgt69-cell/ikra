@@ -1,3 +1,4 @@
+import {renderTimerArt} from "./timer-art.js";
 import { $ } from "../shared/dom.js";
 import { fmt } from "../shared/format.js";
 
@@ -20,7 +21,13 @@ export function createClockView({ store }) {
             minute: "2-digit",
           })
         : fmt(store.state.timer.remaining);
-    if (value !== clockPrev) {
+    const face = !store.state.clockView && !(store.state.mode==='focus' && store.state.focusStyle==='stopwatch') ? store.state.clockFace : 'flip';
+    const clockElement=$("#bigclock");
+    const changed=clockElement.dataset.face!==face;
+    if(changed){clockElement.dataset.face=face;clockElement.replaceChildren();clockPrev="";}
+    if(face==='crescent'||face==='hourglass') {
+      renderTimerArt(clockElement,face,store.state.timer.remaining,store.state.durations[store.state.mode]*60,value);
+    } else if (value !== clockPrev) {
       const clock = $("#bigclock"),
         characters = [...value];
       if (clock.children.length !== characters.length) {

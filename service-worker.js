@@ -1,4 +1,4 @@
-const CACHE = "ikra-v1.21.2";
+const CACHE = "ikra-v1.22.0";
 
 const CORE = [
   "./",
@@ -27,6 +27,7 @@ const CORE = [
   "./css/release-notes.css",
   "./css/timer-controls.css",
   "./css/tools.css",
+  "./css/visual-modes.css",
   "./css/workspace.css",
   "./js/app.js",
   "./js/bootstrap.js",
@@ -92,6 +93,7 @@ const CORE = [
   "./js/ui/animations.js",
   "./js/ui/anki-widget.js",
   "./js/ui/anki.js",
+  "./js/ui/atmosphere.js",
   "./js/ui/clock.js",
   "./js/ui/dock-customizer.js",
   "./js/ui/kerahat.js",
@@ -112,6 +114,7 @@ const CORE = [
   "./js/ui/session-layout.js",
   "./js/ui/statistics.js",
   "./js/ui/time-pickers.js",
+  "./js/ui/timer-art.js",
   "./js/ui/timer-controls.js",
   "./js/ui/timer.js",
   "./js/ui/tools-board.js",
