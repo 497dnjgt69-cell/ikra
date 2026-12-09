@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
-import {atmosphereColor} from '../js/ui/atmosphere.js';
+import {atmosphereColor,solarAtmosphere} from '../js/ui/atmosphere.js';
 import {timerProgress} from '../js/ui/timer-art.js';
 import {createClockView} from '../js/ui/clock.js';
 import {createStore,migrateState} from '../js/services/store.js';
@@ -9,7 +9,7 @@ import {createBackup} from '../js/services/backup.js';
 test('atmosphere wraps midnight continuously; timer fill clamps at both ends',()=>{
  assert.deepEqual(atmosphereColor(0),atmosphereColor(24));
  assert.deepEqual(atmosphereColor(0),atmosphereColor(23.999));
- assert.notDeepEqual(atmosphereColor(12),atmosphereColor(0));
+ assert.notDeepEqual(atmosphereColor(12,7,17),atmosphereColor(0,7,17));
  assert.equal(timerProgress(300,600),.5);assert.equal(timerProgress(-2,600),1);assert.equal(timerProgress(700,600),0);
 });
 test('visual preferences survive backup and invalid faces fall back safely',()=>{
@@ -49,4 +49,20 @@ test('dynamic selection updates background, announces once and persists face sel
  ui.dispose();ui=createAtmosphere({store});assert.equal(notices,1);
  const select=document.querySelector('select');select.value='hourglass';select.dispatchEvent(new window.Event('change'));assert.equal(store.state.clockFace,'hourglass');
  }finally{ui?.dispose();Object.assign(globalThis,old);dom.window.close();}
+});
+
+test('solar theme follows location timezone and actual seasonal solar times, rejects stale data',()=>{
+ const state={prayerSource:{type:'address',address:'Montreal'},prayerTimeZone:'America/Toronto',prayerDate:'2026-12-09',prayerTimes:{'Güneş':'07:20',Sunset:'16:12'}};
+ const now=new Date('2026-12-09T21:12:00Z');
+ assert.equal(solarAtmosphere(state,now).available,true);
+ assert.deepEqual(solarAtmosphere(state,now).color,atmosphereColor(16.2,7+20/60,16.2));
+ assert.equal(solarAtmosphere({...state,prayerDate:'2026-12-08'},now).available,false);
+ assert.equal(solarAtmosphere({...state,prayerTimes:{'Güneş':'07:20','Akşam':'16:12'}},now).available,false);
+ assert.notDeepEqual(atmosphereColor(18,5,21),atmosphereColor(18,8,16));
+});
+test('solar sunset uses API Sunset rather than adjusted Maghrib prayer time',async()=>{
+ const {createPrayerAPI}=await import('../js/platform/prayer-api.js');
+ const api=createPrayerAPI({fetcher:async()=>({ok:true,json:async()=>({data:{timings:{Fajr:'05:30',Sunrise:'07:20',Dhuhr:'12:00',Asr:'14:00',Maghrib:'16:17',Sunset:'16:12',Isha:'18:00'},meta:{timezone:'America/Toronto'}}})})});
+ const result=await api.load({date:'2026-12-09',source:{type:'address',address:'Montreal'},method:2});
+ assert.equal(result.times.Sunset,'16:12');assert.equal(result.times['Akşam'],'16:17');
 });

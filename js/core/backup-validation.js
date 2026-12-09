@@ -158,7 +158,7 @@ export function normalizeBackup(payload, { fresh, isDateKey, names }) {
     ? String(raw.method)
     : "2";
   clean.prayerTimes = Object.fromEntries(
-    [...names, "Güneş"]
+    [...names, "Güneş", "Sunset"]
       .filter((n) =>
         /^([01]\d|2[0-3]):[0-5]\d$/.test(raw.prayerTimes?.[n] || ""),
       )

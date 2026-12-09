@@ -25,6 +25,8 @@ export function createPrayerAPI({ fetcher = globalThis.fetch } = {}) {
       });
       const sunrise = String(json?.data?.timings?.Sunrise || '').match(/\b([01]\d|2[0-3]):[0-5]\d\b/);
       if(sunrise) times['Güneş']=sunrise[0];
+      const sunset = String(json?.data?.timings?.Sunset || '').match(/\b([01]\d|2[0-3]):[0-5]\d\b/);
+      if(sunset) times['Sunset']=sunset[0];
       const timezone = json.data.meta?.timezone;
       if (timezone) new Intl.DateTimeFormat("en", { timeZone: timezone });
       return { times, timezone };

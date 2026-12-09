@@ -149,7 +149,8 @@ export function createPrayerTimes({
     const current = d.prayerDate === today &&
       ["Sabah", "Güneş", "Öğle", "İkindi", "Akşam", "Yatsı"].every(name => d.prayerTimes[name]) &&
       (!d.prayerMethod || d.prayerMethod === d.method);
-    if (!force && current && !retrySource) return fetchTomorrow();
+    const solarMissing = d.theme === "dynamic" && !d.prayerTimes.Sunset;
+    if (!force && current && !retrySource && !solarMissing) return fetchTomorrow();
     if (!force && now() - attempt < 300000) return;
     return fetchForSource(source);
   }
