@@ -8,13 +8,20 @@ body.ambient-active[data-theme]::before{background:none}
 .ambient-toggle[aria-pressed="true"]{border-color:var(--heat);background:var(--card)}
 @media(max-width:690px){.ambient-toggle{padding:8px;gap:5px}.ambient-toggle svg{display:none}}
 #bigclock[data-face="crescent"]{display:flex;justify-content:center;align-items:center;min-height:170px}
-.timer-art{display:flex;align-items:center;gap:30px;color:var(--fg)}
-.timer-art svg{width:170px;height:170px;overflow:visible;filter:drop-shadow(0 8px 24px #0002)}
+.timer-art{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--fg)}
+.timer-art svg{width:clamp(240px,28vw,340px);height:clamp(240px,28vw,340px);overflow:visible;filter:drop-shadow(0 8px 24px #0002)}
 .moon-disc{fill:#9aa6b5;opacity:.14}
 .moon-lit{filter:drop-shadow(0 0 7px #e6edff38)}
 .moon-rim{fill:none;stroke:#eff3ff;stroke-width:.6;opacity:.22}
 .ambient-settings .ambient-toggle{width:100%;font-size:13px;padding:12px 14px}
 .ambient-settings .ambient-state{margin-left:auto}
-.timer-art-time{font-size:clamp(40px,6vw,76px);font-weight:200;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-@media(max-width:690px){.timer-art{gap:18px}.timer-art svg{width:125px;height:125px}}
+.timer-art-time{font-size:18px;font-weight:400;letter-spacing:.08em;line-height:1.5;opacity:.65;font-variant-numeric:tabular-nums}
+@media(max-width:690px){.timer-art svg{width:min(270px,70vw);height:min(270px,70vw)}.timer-art-time{font-size:15px}}
 @media(prefers-reduced-motion:reduce){body.ambient-active.atmosphere-ready[data-theme]{transition:none}}
+
+/* The immersive moon view contains only the lunar surface; Escape/click still exits. */
+#focus-room #bigclock[data-face="crescent"]{width:auto;max-width:none;min-height:0}
+#focus-room .timer-art{gap:0}
+#focus-room .timer-art svg{width:min(560px,80vw,80dvh);height:min(560px,80vw,80dvh)}
+#focus-room .timer-art-time{display:none}
+#focus-room:has(#bigclock[data-face="crescent"]) .focus-hint{display:none}
