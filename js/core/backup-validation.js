@@ -125,7 +125,7 @@ export function normalizeBackup(payload, { fresh, isDateKey, names }) {
     ? raw.mode
     : "focus";
   clean.focusStyle = raw.focusStyle === "stopwatch" ? "stopwatch" : "countdown";
-  clean.clockFace = ["flip","crescent","hourglass"].includes(raw.clockFace) ? raw.clockFace : "flip";
+  clean.clockFace = ["flip","crescent"].includes(raw.clockFace) ? raw.clockFace : "flip";
   clean.clockView = !!raw.clockView;
   clean.auto = !!raw.auto;
   clean.sound = raw.sound !== false;

@@ -28,12 +28,14 @@ export function createAtmosphere({store,times}){
  const change=()=>store.update(d=>{d.clockFace=select.value;});select.addEventListener('change',change);
  const button=document.createElement('button');button.type='button';button.id='ambient-toggle';button.className='ambient-toggle';
  button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18M5 13a7 7 0 0 1 14 0M12 2v2M3 7l2 2m14 0 2-2"/></svg><span>Ambient</span><span class="ambient-state"></span>';
- (document.querySelector('.theme-slot')||select).after(button);
+ const section=document.createElement('section');section.className='settings-section ambient-settings';
+ const heading=document.createElement('h3');heading.className='settings-heading';heading.textContent='Ambient mode';
+ section.append(heading,button);select.closest('.settings-section')?.after(section);if(!section.isConnected)select.after(section);
  const toggle=()=>store.update(d=>{d.ambientMode=!d.ambientMode;});button.addEventListener('click',toggle);
  const noticeKey='ikra-dynamic-notice-seen';
  let noticeSeen=false;
  try{noticeSeen=window.localStorage.getItem(noticeKey)==='1';}catch{}
- const status=document.createElement('p');status.className='detail-help';status.id='dynamic-atmosphere-status';select.after(status);
+ const status=document.createElement('p');status.className='detail-help';status.id='dynamic-atmosphere-status';section.append(status);
  let last=null,refreshAt=0;
  function sync(){
   select.value=store.state.clockFace;
@@ -65,5 +67,5 @@ export function createAtmosphere({store,times}){
  }
  const unsubscribe=store.subscribe(sync),interval=setInterval(sync,60000);
  document.addEventListener('visibilitychange',sync);document.addEventListener('ikra-language',sync);sync();
- return {dispose(){button.remove();button.removeEventListener('click',toggle);status.remove();document.removeEventListener('ikra-language',sync);document.body.classList.remove('atmosphere-ready','ambient-active');document.body.style.removeProperty('--atmosphere-color');unsubscribe();clearInterval(interval);select.removeEventListener('change',change);document.removeEventListener('visibilitychange',sync);}};
+ return {dispose(){section.remove();button.remove();button.removeEventListener('click',toggle);status.remove();document.removeEventListener('ikra-language',sync);document.body.classList.remove('atmosphere-ready','ambient-active');document.body.style.removeProperty('--atmosphere-color');unsubscribe();clearInterval(interval);select.removeEventListener('change',change);document.removeEventListener('visibilitychange',sync);}};
 }

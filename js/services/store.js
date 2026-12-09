@@ -15,7 +15,7 @@ export function migrateState(input, now = Date.now()) {
   state.schemaVersion = SCHEMA_VERSION;
   state.ambientMode = state.ambientMode === true || state.theme === "dynamic";
   if(state.theme === "dynamic") state.theme = "dark";
-  if (!["flip", "crescent", "hourglass"].includes(state.clockFace)) state.clockFace="flip";
+  if (!["flip", "crescent"].includes(state.clockFace)) state.clockFace="flip";
   if (!["dark", "nature", "neumorphism"].includes(state.theme)) state.theme = "neumorphism";
   state.dock = normalizeDock(state.dock);
   state.ankiGoal = normalizeAnkiGoal(state.ankiGoal);

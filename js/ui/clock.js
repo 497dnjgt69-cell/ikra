@@ -25,7 +25,7 @@ export function createClockView({ store }) {
     const clockElement=$("#bigclock");
     const changed=clockElement.dataset.face!==face;
     if(changed){clockElement.dataset.face=face;clockElement.replaceChildren();clockPrev="";}
-    if(face==='crescent'||face==='hourglass') {
+    if(face==='crescent') {
       renderTimerArt(clockElement,face,store.state.timer.remaining,store.state.durations[store.state.mode]*60,value);
     } else if (value !== clockPrev) {
       const clock = $("#bigclock"),

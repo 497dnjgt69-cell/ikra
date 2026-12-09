@@ -1,6 +1,7 @@
 export default function initialize() {
   (() => {
     const dictionary = {
+      "Süre ilerledikçe hilal dolunaya dönüşür. Kronometre ve saat görünümünde rakamlar gösterilir.": "The crescent grows into a full moon as the timer progresses. Stopwatch and clock views use digits.",
       "Dinamik mod": "Dynamic mode",
       "Sayaç görünümü": "Timer appearance",
       "Flip saat": "Flip clock",

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {atmosphereColor,solarAtmosphere,ambientColor} from '../js/ui/atmosphere.js';
-import {timerProgress} from '../js/ui/timer-art.js';
+import {timerProgress,moonPhasePath} from '../js/ui/timer-art.js';
 import {createClockView} from '../js/ui/clock.js';
 import {createStore,migrateState} from '../js/services/store.js';
 import {createBackup} from '../js/services/backup.js';
@@ -14,11 +14,11 @@ test('atmosphere wraps midnight continuously; timer fill clamps at both ends',()
 });
 test('visual preferences survive backup and invalid faces fall back safely',()=>{
  const mem=new Map(),storage={getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v)},store=createStore({storage});
- store.update(d=>{d.theme='nature';d.ambientMode=true;d.clockFace='hourglass';});
+ store.update(d=>{d.theme='nature';d.ambientMode=true;d.clockFace='crescent';});
  const backup=createBackup({store,access:{require(){}},focus:{settle(){}},prayer:{settle(){}}});
  const saved=backup.export();store.update(d=>{d.theme='dark';d.clockFace='flip';});backup.restore(saved);
- assert.equal(store.state.theme,'nature');assert.equal(store.state.ambientMode,true);assert.equal(createStore({storage}).state.clockFace,'hourglass');
- assert.equal(migrateState({...store.state,clockFace:'invalid'}).clockFace,'flip');
+ assert.equal(store.state.theme,'nature');assert.equal(store.state.ambientMode,true);assert.equal(createStore({storage}).state.clockFace,'crescent');
+ assert.equal(migrateState({...store.state,clockFace:'invalid'}).clockFace,'flip');assert.equal(migrateState({...store.state,clockFace:'hourglass'}).clockFace,'flip');
 });
 test('timer faces switch immediately at same time, fill correctly, and retain stopwatch digits',()=>{
  const dom=new JSDOM('<div id="bigclock"></div><span id="prayerelapsed"></span>');
@@ -27,19 +27,19 @@ test('timer faces switch immediately at same time, fill correctly, and retain st
  try {
  const store=createStore({storage:{getItem(){},setItem(){}}}),clock=createClockView({store}),root=document.querySelector('#bigclock');
  clock.render();assert.ok(root.querySelector('.digit'));
- store.update(d=>{d.clockFace='crescent';d.timer.remaining=1500;});clock.render();assert.equal(root.querySelector('rect').getAttribute('height'),'100');
- store.update(d=>{d.clockFace='hourglass';});clock.render();assert.ok(root.querySelector('.timer-sand-top'));
+ store.update(d=>{d.clockFace='crescent';d.timer.remaining=1500;});clock.render();assert.equal(root.querySelector('.moon-terminator').getAttribute('d'),moonPhasePath(.5));
+ store.update(d=>{d.timer.remaining=0;});clock.render();assert.equal(root.querySelector('.moon-terminator').getAttribute('d'),moonPhasePath(1));
  store.update(d=>{d.focusStyle='stopwatch';});clock.render();assert.ok(root.querySelector('.digit'));assert.equal(root.querySelector('svg'),null);
  store.update(d=>{d.focusStyle='countdown';d.clockFace='flip';});clock.render();assert.ok(root.querySelector('.digit'));
  }finally{Object.assign(globalThis,old);dom.window.close();}
 });
 test('ambient toggle preserves each theme, restores background, announces once and persists face selection',async()=>{
  const {createAtmosphere}=await import('../js/ui/atmosphere.js');
- const dom=new JSDOM('<select id="clock-face"><option value="flip">Flip</option><option value="hourglass">Hourglass</option></select>',{url:'https://ikra.test'});
+ const dom=new JSDOM('<select id="clock-face"><option value="flip">Flip</option><option value="crescent">Crescent</option></select>',{url:'https://ikra.test'});
  const old={document:globalThis.document,window:globalThis.window};Object.assign(globalThis,{document:dom.window.document,window:dom.window});
  let ui;try{
  window.ikraLanguage=()=> 'en';let notices=0;window.ikraNotify=()=>notices++;
- const store=createStore({storage:{getItem(){},setItem(){}}});ui=createAtmosphere({store});
+ const store=createStore({storage:{getItem(){},setItem(){}}});ui=createAtmosphere({store});assert.ok(document.querySelector('.ambient-settings #ambient-toggle'));
  document.querySelector('#ambient-toggle').click();assert.equal(store.state.theme,'neumorphism');assert.equal(notices,1);assert.match(document.body.style.getPropertyValue('--atmosphere-color'),/rgb/);
  store.update(d=>{d.subject='Test';});assert.equal(notices,1);
  for(const theme of ['nature','neumorphism','dark']){
@@ -48,7 +48,7 @@ test('ambient toggle preserves each theme, restores background, announces once a
   document.querySelector('#ambient-toggle').click();assert.equal(store.state.theme,theme);assert.equal(notices,1);assert.equal(document.body.classList.contains('atmosphere-ready'),true);
  }
  ui.dispose();ui=createAtmosphere({store});assert.equal(notices,1);
- const select=document.querySelector('select');select.value='hourglass';select.dispatchEvent(new window.Event('change'));assert.equal(store.state.clockFace,'hourglass');
+ const select=document.querySelector('select');select.value='crescent';select.dispatchEvent(new window.Event('change'));assert.equal(store.state.clockFace,'crescent');
  }finally{ui?.dispose();Object.assign(globalThis,old);dom.window.close();}
 });
 

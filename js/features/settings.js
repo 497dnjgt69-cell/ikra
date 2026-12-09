@@ -61,9 +61,9 @@ export default function initialize() {
     const appearance = section("Sayaç görünümü");
     const face = document.createElement("select");
     face.id="clock-face";face.className="field";face.setAttribute("aria-label","Sayaç görünümü");
-    for(const [value,label] of [["flip","Flip saat"],["crescent","Hilal"],["hourglass","Kum saati"]]) face.add(new Option(label,value));
+    for(const [value,label] of [["flip","Flip saat"],["crescent","Hilal"]]) face.add(new Option(label,value));
     const hint=document.createElement("p");hint.className="detail-help";
-    hint.textContent="Geri sayımda süre geçtikçe dolar. Kronometre ve saat görünümünde rakamlar gösterilir.";
+    hint.textContent="Süre ilerledikçe hilal dolunaya dönüşür. Kronometre ve saat görünümünde rakamlar gösterilir.";
     appearance.append(face,hint);
     const flow = section();
     flow.append(

@@ -7,13 +7,14 @@ body.ambient-active[data-theme]::before{background:none}
 .ambient-toggle .ambient-state{font-size:10px;color:var(--muted)}
 .ambient-toggle[aria-pressed="true"]{border-color:var(--heat);background:var(--card)}
 @media(max-width:690px){.ambient-toggle{padding:8px;gap:5px}.ambient-toggle svg{display:none}}
-#bigclock:is([data-face="crescent"],[data-face="hourglass"]){display:flex;justify-content:center;align-items:center;min-height:170px}
+#bigclock[data-face="crescent"]{display:flex;justify-content:center;align-items:center;min-height:170px}
 .timer-art{display:flex;align-items:center;gap:30px;color:var(--fg)}
 .timer-art svg{width:170px;height:170px;overflow:visible;filter:drop-shadow(0 8px 24px #0002)}
-.timer-art-glass{fill:var(--tint)}
-.timer-art-rim{fill:none;stroke:currentColor;stroke-width:1.2;opacity:.4}
-.timer-art-fill,.timer-sand-top{fill:currentColor;opacity:.7;transition:y 1s linear,height 1s linear}
-.timer-sand-stream{fill:none;stroke:currentColor;stroke-width:1.4;stroke-dasharray:2 4}
+.moon-disc{fill:#9aa6b5;opacity:.14}
+.moon-lit{filter:drop-shadow(0 0 7px #e6edff38)}
+.moon-rim{fill:none;stroke:#eff3ff;stroke-width:.6;opacity:.22}
+.ambient-settings .ambient-toggle{width:100%;font-size:13px;padding:12px 14px}
+.ambient-settings .ambient-state{margin-left:auto}
 .timer-art-time{font-size:clamp(40px,6vw,76px);font-weight:200;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 @media(max-width:690px){.timer-art{gap:18px}.timer-art svg{width:125px;height:125px}}
-@media(prefers-reduced-motion:reduce){body.ambient-active.atmosphere-ready[data-theme],.timer-art-fill{transition:none}}
+@media(prefers-reduced-motion:reduce){body.ambient-active.atmosphere-ready[data-theme]{transition:none}}
