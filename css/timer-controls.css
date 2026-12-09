@@ -1,0 +1,30 @@
+/* A single primary action, with secondary tools tucked into a disclosure. */
+body:not(.prayer-active) .hero > .controls{flex-direction:column;align-items:center;gap:6px;margin-top:28px}
+.timer-main-actions{position:relative;display:flex;justify-content:center;align-items:center}
+body:not(.prayer-active) .controls #start{min-width:132px!important;min-height:46px;border-radius:15px;padding:12px 24px!important}
+#timer-more{position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);z-index:8}
+#timer-more[hidden]{display:none}
+#timer-more-toggle{list-style:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:14px;border:1px solid transparent;color:var(--muted);cursor:pointer;transition:background .18s,color .18s}
+#timer-more-toggle::-webkit-details-marker{display:none}
+#timer-more-toggle svg{width:21px;height:21px;stroke:none;fill:currentColor}
+#timer-more[open]>summary,#timer-more-toggle:hover{background:var(--tint);border-color:var(--line);color:var(--fg)}
+#timer-more-actions{position:absolute;bottom:calc(100% + 10px);right:0;min-width:190px;padding:6px;border-radius:17px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 12px 32px #0002;text-align:left}
+.controls #timer-more-actions .button{display:flex;align-items:center;justify-content:flex-start;width:100%!important;height:auto!important;min-height:44px!important;padding:10px 12px!important;gap:10px;border:0;border-radius:11px;background:transparent;box-shadow:none;color:var(--fg);font-size:12px;white-space:nowrap}
+.controls #timer-more-actions .button:hover{background:var(--tint);transform:none;box-shadow:none}
+.controls #timer-more-actions .button.hidden{display:none!important}
+.controls #timer-more-actions svg{flex:none}
+body:not(.prayer-active) .hero .controls #finish-stopwatch{flex:none;width:auto;max-width:none;min-height:40px;height:auto;padding:8px 12px!important;margin:0;border:0;background:transparent;box-shadow:none;color:var(--muted);font-size:12px;font-weight:400;border-radius:10px}
+body:not(.prayer-active) .hero .controls #finish-stopwatch:hover{color:var(--fg);background:var(--tint);transform:none}
+body:not(.prayer-active):not(.memo-active):not(.prayer-hub-active) .hero > #timerinfo{width:fit-content;max-width:calc(100% - 32px);margin:0 auto 16px;padding:5px 11px;border-radius:20px;background:var(--tint);border:1px solid var(--line);font-size:10px;line-height:1.5;letter-spacing:.08em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:0}
+body:not(.prayer-active) .hero > #timerinfo:empty{visibility:hidden!important;padding-block:0;border:0;margin-bottom:10px}
+#timer-more-toggle:focus-visible,.controls #timer-more-actions .button:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+@media(min-width:1101px){
+ body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .hero{grid-template-rows:minmax(210px,1fr) auto minmax(170px,1fr)}
+ body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .hero > #timerinfo{grid-area:1 / 1;align-self:end;justify-self:center;margin:0 0 14px}
+ body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .hero > #focus-style{margin-bottom:58px}
+ body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .hero:has(#focus-style:not([hidden])) > #title{margin-bottom:126px}
+ body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .hero:has(#focus-style:not([hidden])) > #overline{margin-bottom:168px}
+ body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .hero > .controls{margin-top:28px}
+}
+@media(max-width:690px){body:not(.prayer-active) .hero > .controls{margin-top:22px;gap:4px}#timer-more{left:calc(100% + 6px)}}
+@media(prefers-reduced-motion:reduce){#timer-more-toggle{transition:none}}

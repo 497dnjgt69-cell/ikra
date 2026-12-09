@@ -121,7 +121,9 @@ export function createTimerView({ store }) {
       !store.state.prayerView && !store.state.prayerHub && !store.state.memoView;
     $("#focus-style").hidden = !showStyle;
     $$("[data-focus-style]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.focusStyle === store.state.focusStyle)));
-    $("#finish-stopwatch")?.classList.toggle("hidden", !showStyle);
+    const hasSession = store.state.timer.running || !!store.state.pendingFocus?.length ||
+      Number.isFinite(store.state.timer.elapsedStartedAt);
+    $("#finish-stopwatch")?.classList.toggle("hidden", !showStyle || !hasSession);
     if (isStopwatch(store.state)) $("#skip").classList.add("hidden");
     if (showStyle && isStopwatch(store.state)) $("#overline").textContent = "Kendi ritminde çalış";
     renderQuote();

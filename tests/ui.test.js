@@ -143,7 +143,7 @@ for (const width of [1440, 390])
     $('[data-focus-style="stopwatch"]').click(); await flush();
     assert.equal(app.store.state.focusStyle, 'stopwatch');
     assert.equal($('#bigclock').textContent.replace(/\s/g,''), '00:00');
-    assert.equal($('#finish-stopwatch').classList.contains('hidden'), false);
+    assert.equal($('#finish-stopwatch').classList.contains('hidden'), true);
     assert.equal($('#skip').classList.contains('hidden'), true);
     $('[data-mode="clock"]').click(); await flush();
     assert.equal($('#focus-style').hidden, true);
