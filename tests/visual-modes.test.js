@@ -35,13 +35,18 @@ test('timer faces switch immediately at same time, fill correctly, and retain st
 });
 test('dynamic selection updates background, announces once and persists face selection',async()=>{
  const {createAtmosphere}=await import('../js/ui/atmosphere.js');
- const dom=new JSDOM('<select id="clock-face"><option value="flip">Flip</option><option value="hourglass">Hourglass</option></select>');
+ const dom=new JSDOM('<select id="clock-face"><option value="flip">Flip</option><option value="hourglass">Hourglass</option></select>',{url:'https://ikra.test'});
  const old={document:globalThis.document,window:globalThis.window};Object.assign(globalThis,{document:dom.window.document,window:dom.window});
  let ui;try{
  window.ikraLanguage=()=> 'en';let notices=0;window.ikraNotify=()=>notices++;
  const store=createStore({storage:{getItem(){},setItem(){}}});ui=createAtmosphere({store});
  store.update(d=>{d.theme='dynamic';});assert.equal(notices,1);assert.match(document.body.style.getPropertyValue('--atmosphere-color'),/rgb/);
  store.update(d=>{d.subject='Test';});assert.equal(notices,1);
+ for(const theme of ['nature','neumorphism']){
+  store.update(d=>{d.theme=theme;});assert.equal(document.body.classList.contains('atmosphere-ready'),false);
+  store.update(d=>{d.theme='dynamic';});assert.equal(notices,1);assert.equal(document.body.classList.contains('atmosphere-ready'),true);
+ }
+ ui.dispose();ui=createAtmosphere({store});assert.equal(notices,1);
  const select=document.querySelector('select');select.value='hourglass';select.dispatchEvent(new window.Event('change'));assert.equal(store.state.clockFace,'hourglass');
  }finally{ui?.dispose();Object.assign(globalThis,old);dom.window.close();}
 });
