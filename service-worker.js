@@ -1,4 +1,4 @@
-const CACHE = "ikra-v1.20.7";
+const CACHE = "ikra-v1.21.0";
 
 const CORE = [
   "./",
@@ -26,6 +26,7 @@ const CORE = [
   "./css/refinements.css",
   "./css/release-notes.css",
   "./css/timer-controls.css",
+  "./css/tools.css",
   "./css/workspace.css",
   "./js/app.js",
   "./js/bootstrap.js",
@@ -51,6 +52,7 @@ const CORE = [
   "./js/core/memo.js",
   "./js/core/prayer-garden.js",
   "./js/core/statistics.js",
+  "./js/core/tools.js",
   "./js/domain/focus-timer.js",
   "./js/domain/prayer-timer.js",
   "./js/domain/prayer-times.js",
@@ -112,6 +114,9 @@ const CORE = [
   "./js/ui/time-pickers.js",
   "./js/ui/timer-controls.js",
   "./js/ui/timer.js",
+  "./js/ui/tools-board.js",
+  "./js/ui/tools-note.js",
+  "./js/ui/tools.js",
   "./js/ui/tooltips.js",
   "./js/ui/workspace.js"
 ];

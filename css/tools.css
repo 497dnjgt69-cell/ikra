@@ -1,0 +1,54 @@
+#ikra-tools{--tools-glass:color-mix(in srgb,var(--bg) 86%,transparent);--tools-border:color-mix(in srgb,var(--fg) 13%,transparent);--tools-accent:#b9cfee;color:var(--fg);font-family:inherit}
+#ikra-tools [hidden]{display:none!important}
+#ikra-tools button,#ikra-tools input,#ikra-tools select{font:inherit;box-sizing:border-box}
+#ikra-tools button{color:inherit;cursor:pointer;border:0;background:transparent}
+#ikra-tools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tools-rail{position:fixed;z-index:25;left:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;padding:12px 7px 7px;border:1px solid var(--tools-border);border-radius:22px;background:var(--tools-glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 8px 30px #0002,inset 0 1px #ffffff18}
+.tools-rail-caption{font-size:7px;font-weight:600;letter-spacing:.09em;color:var(--muted);text-align:center;margin:0 0 3px}
+#ikra-tools .tools-launch{width:44px;height:44px;border-radius:15px;display:flex;align-items:center;justify-content:center;transition:background .2s,transform .2s,color .2s;color:var(--muted)}
+#ikra-tools .tools-launch:hover,#ikra-tools .tools-launch[aria-expanded=true]{background:var(--tint);color:var(--fg)}
+#ikra-tools .tools-launch[aria-expanded=true]{box-shadow:inset 0 0 0 1px var(--tools-border)}
+#ikra-tools .tools-launch:hover{transform:translateY(-2px)}
+.tools-panel{position:fixed;z-index:30;width:330px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 32px);border-radius:23px;border:1px solid var(--tools-border);background:var(--tools-glass);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);box-shadow:0 20px 70px #0003,inset 0 1px #ffffff12;display:flex;flex-direction:column;overflow:hidden;animation:tools-enter .24s cubic-bezier(.2,.7,.2,1)}
+.tools-panel-head{display:flex;align-items:center;gap:4px;padding:10px 10px 8px;border-bottom:1px solid var(--tools-border);flex:none}
+#ikra-tools .tools-drag{display:flex;align-items:center;gap:9px;flex:1;min-width:0;padding:6px 7px;min-height:38px;font-size:12px;font-weight:600;text-align:left;cursor:grab;touch-action:none}
+.tools-drag>svg{color:var(--muted)}
+#ikra-tools .tools-panel-icon{width:36px;height:36px;font-size:20px;border-radius:11px;color:var(--muted)}
+#ikra-tools .tools-panel-icon:hover{background:var(--tint);color:var(--fg)}
+.tools-panel.is-dragging .tools-drag{cursor:grabbing}
+.tools-panel.is-minimized .tools-body,.tools-panel.is-minimized .tools-save-status{display:none}
+.tools-panel.is-minimized .tools-panel-head{border-bottom:0}
+.tools-body{padding:12px 16px;overflow:auto;scrollbar-width:none;overscroll-behavior:contain;min-height:0}
+.tools-body::-webkit-scrollbar{display:none}
+.tools-save-status{font-size:9px;color:var(--muted);padding:0 16px 12px;line-height:1.5;flex:none}
+.tools-format{display:flex;gap:4px;padding-bottom:9px;margin-bottom:10px;border-bottom:1px solid var(--tools-border)}
+#ikra-tools .tools-format button{width:36px;height:34px;border-radius:9px;font-size:14px}
+.tools-format [data-command=bold]{font-weight:700}.tools-format [data-command=italic]{font-style:italic}.tools-format [data-command=strikeThrough]{text-decoration:line-through}
+#ikra-tools .tools-format button:hover{background:var(--tint)}
+.tools-note-editor{min-height:150px;max-height:280px;overflow:auto;scrollbar-width:none;font-size:14px;line-height:1.85;letter-spacing:.01em;outline:none;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--fg)}
+.tools-note-editor:empty::before{content:attr(data-placeholder);color:var(--muted);pointer-events:none;font-size:13px}
+.tools-note-editor ul,.tools-note-editor ol{padding-left:22px}.tools-note-editor p{margin:0 0 8px}
+.tools-body h3{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:600;margin:18px 0 10px}
+.tools-todo{display:flex;gap:8px;align-items:center;min-height:38px}
+.tools-todo input[type=checkbox]{width:16px;height:16px;accent-color:#92ad9b;flex:none;cursor:pointer}
+#ikra-tools .tools-todo input[type=text]{min-width:0;flex:1;background:transparent;color:var(--fg);border:0;box-shadow:none;font-size:12px;padding:6px 0}
+.tools-todo.is-done input[type=text]{text-decoration:line-through;opacity:.5}
+#ikra-tools .tools-todo button{width:32px;height:32px;border-radius:9px;color:var(--muted)}
+.tools-todo-add{display:flex;gap:8px;margin:10px 0 4px}
+#ikra-tools .tools-todo-add input{min-width:0;flex:1;border:1px solid var(--tools-border);border-radius:11px;background:var(--tint);color:var(--fg);padding:10px;font-size:12px}
+#ikra-tools .tools-todo-add button{width:38px;border:1px solid var(--tools-border);border-radius:11px;font-size:20px;background:var(--tint)}
+.tools-board{width:540px}
+.tools-board .tools-body{padding:10px 12px 12px}
+.tools-board-toolbar{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:0 0 10px}
+#ikra-tools .tools-board-toolbar button{min-width:32px;height:34px;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:9px;font-size:20px}
+#ikra-tools .tools-board-toolbar button:disabled{opacity:.28;cursor:default}
+#ikra-tools .tools-board-toolbar button[aria-pressed=true]{border-color:var(--tools-border);background:var(--tint)}
+#ikra-tools .tools-chalk-color::after{content:'';width:15px;height:15px;border-radius:50%;background:var(--chalk);box-shadow:0 0 0 1px #0002,inset 0 1px #ffffff55}
+#ikra-tools .tools-board-toolbar select{margin:0 5px;width:66px;padding:6px 4px;border:1px solid var(--tools-border);border-radius:9px;background:var(--bg);color:var(--fg);font-size:11px}
+.tools-chalkboard{display:block;width:100%;aspect-ratio:5/3;height:auto;border:1px solid #ffffff15;border-radius:13px;background-color:#1c302c;background-image:radial-gradient(ellipse at 30% 20%,#c4d9bd0b,transparent 70%),repeating-linear-gradient(9deg,#ffffff03 0px,#ffffff03 1px,transparent 1px,transparent 4px);box-shadow:inset 0 2px 18px #0004;touch-action:none;cursor:crosshair}
+.tools-chalkboard.is-erasing{cursor:cell}
+#ikra-tools :is(button,summary,input,select,[contenteditable],canvas):focus-visible{outline:2px solid var(--heat,var(--fg));outline-offset:2px}
+body:has(.app.focus-away) #ikra-tools{visibility:hidden}
+@keyframes tools-enter{from{opacity:0;translate:-8px 10px;scale:.98}to{opacity:1;translate:0 0;scale:1}}
+@media(max-width:690px){.tools-rail{left:6px;padding:8px 4px 4px;border-radius:18px;gap:3px}.tools-rail-caption{font-size:6px}#ikra-tools .tools-launch{width:38px;height:42px}.tools-panel{max-height:calc(100dvh - 110px);width:min(360px,calc(100vw - 32px))}.tools-board{width:calc(100vw - 32px)}.tools-panel-head{padding:7px}.tools-body{padding:10px 12px}#ikra-tools .tools-panel-icon{width:40px;height:40px}.tools-note-editor{min-height:120px;max-height:220px}.tools-chalkboard{aspect-ratio:5/3}.tools-board-toolbar{gap:3px}}
+@media(prefers-reduced-motion:reduce){.tools-panel{animation:none}#ikra-tools .tools-launch{transition:none}}

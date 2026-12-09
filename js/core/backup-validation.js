@@ -1,3 +1,4 @@
+import { normalizeTools } from "./tools.js";
 import { normalizeBooks } from "./books.js";
 import { normalizeMemos } from "./memo.js";
 import { normalizeDock } from "./dock.js";
@@ -20,6 +21,7 @@ export function normalizeBackup(payload, { fresh, isDateKey, names }) {
   const clean = fresh();
   clean.memos = normalizeMemos(raw.memos);
   clean.books = normalizeBooks(raw.books);
+  clean.tools = normalizeTools(raw.tools);
   clean.dock = normalizeDock(raw.dock);
   clean.anki = normalizeAnki(raw.anki);
   clean.ankiGoal = normalizeAnkiGoal(raw.ankiGoal);

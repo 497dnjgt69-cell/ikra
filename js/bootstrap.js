@@ -1,3 +1,4 @@
+import {createTools} from "./ui/tools.js";
 import {createTimerControls} from "./ui/timer-controls.js";
 import {createMemo} from "./ui/memo.js";
 import {createLibrary} from "./ui/library.js";
@@ -32,11 +33,11 @@ export function bootstrap(options) {
   initAnimations(); // ui/animations
   const app = createApplication(options); // services and views
   const workspace = initWorkspace({store:app.store});
-  let dockCustomizer, miniPlayer, pushSettings, prayerHub, memo, timerControls;
+  let dockCustomizer, miniPlayer, pushSettings, prayerHub, memo, timerControls, tools;
   const ankiWidget=createAnkiWidget({store:app.store}); // ui/workspace
   const ambient = initAmbientSounds();
   const dispose = app.dispose;
-  app.dispose = () => { timerControls?.dispose(); memo?.dispose(); prayerHub?.dispose(); miniPlayer?.dispose(); pushSettings?.dispose(); ankiWidget.dispose(); dockCustomizer?.dispose(); workspace.dispose(); ambient.dispose(); dispose(); };
+  app.dispose = () => { tools?.dispose(); timerControls?.dispose(); memo?.dispose(); prayerHub?.dispose(); miniPlayer?.dispose(); pushSettings?.dispose(); ankiWidget.dispose(); dockCustomizer?.dispose(); workspace.dispose(); ambient.dispose(); dispose(); };
   initFocusRoom({ access: app.access }); // features/focus-room
   initTimePickers({
     getWidgetPositions: () => app.store.state.widgetPositions,
@@ -59,6 +60,7 @@ export function bootstrap(options) {
   memo=createMemo(app);
   miniPlayer=createMiniPlayer(app);
   timerControls=createTimerControls(app);
+  tools=createTools(app);
   pushSettings=createPushSettings(app);
   initReleaseNotes(); // features/release-notes
 

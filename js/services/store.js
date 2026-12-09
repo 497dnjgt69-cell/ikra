@@ -1,3 +1,4 @@
+import { normalizeTools } from "../core/tools.js";
 import { normalizeBooks } from "../core/books.js";
 import { normalizeMemos } from "../core/memo.js";
 import { normalizeDock } from "../core/dock.js";
@@ -55,6 +56,7 @@ export function migrateState(input, now = Date.now()) {
   state.memoView = false;
   state.memos = normalizeMemos(state.memos);
   state.books = normalizeBooks(state.books);
+  state.tools = normalizeTools(state.tools);
   state.prayerTimer = null;
   if (!["light", "dark", "nature", "neumorphism"].includes(state.theme))
     state.theme = state.theme === "rose" ? "light" : "neumorphism";
