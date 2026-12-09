@@ -189,7 +189,7 @@ export default function initialize({ getWidgetPositions }) {
       });
       function restore() {
         if (saved[id]) {
-          card.style.width = Math.min(card.id === "prayer-peek" ? 380 : 250, innerWidth - 16) + "px";
+          card.style.width = Math.min(card.id === "prayer-peek" ? 340 : 250, innerWidth - 16) + "px";
           card.classList.add("floating-widget");
           place(saved[id].x * innerWidth, saved[id].y * innerHeight);
         }
@@ -209,7 +209,7 @@ export default function initialize({ getWidgetPositions }) {
     addEventListener("resize", () =>
       active.forEach(({ card, place }) => {
         if (card.classList.contains("floating-widget")) {
-          card.style.width = Math.min(card.id === "prayer-peek" ? 380 : 250, innerWidth - 16) + "px";
+          card.style.width = Math.min(card.id === "prayer-peek" ? 340 : 250, innerWidth - 16) + "px";
           const r = card.getBoundingClientRect();
           place(r.left, r.top);
         }

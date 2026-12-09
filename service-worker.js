@@ -1,4 +1,4 @@
-const CACHE = "ikra-v1.20.5";
+const CACHE = "ikra-v1.20.6";
 
 const CORE = [
   "./",

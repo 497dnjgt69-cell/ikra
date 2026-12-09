@@ -25,9 +25,10 @@ export function updatePrayerPanel({store, next, wall}) {
   set('peek-countdown',()=>next ? `${Math.floor(remaining/3600)} ${bilingual('sa','h')} ${String(Math.floor(remaining%3600/60)).padStart(2,'0')} ${bilingual('dk','m')} ${String(remaining%60).padStart(2,'0')} ${bilingual('sn','s')}` : '—');
   const end=following?.at ?? (next?.tomorrow ? seconds(next.time)+86400 : null);
   const percent=prior && end!==null && end>prior.at ? Math.min(100,Math.max(0,(wall.seconds-prior.at)/(end-prior.at)*100)) : null;
-  set('peek-progress-label',()=>percent===null ? '' : `${t(prior.name)} · ${Math.floor(percent)}% ${bilingual('geçti','elapsed')}`);
+  set('peek-progress-label',()=>percent===null ? '' : `${t(prior.name)} · ${bilingual('vakit akışı','time interval')}`);
   const progress=document.getElementById('peek-progress');progress.hidden=percent===null;progress.value=percent||0;
   progress.setAttribute('aria-label',bilingual('Vakit ilerlemesi','Time interval progress'));
+  progress.setAttribute('aria-valuetext',percent===null ? '' : t(prior.name));
   for(const row of panel.querySelectorAll('#peek-times .prayer')) {
     const name=row.dataset.prayer;
     row.classList.toggle('prayer-current',name===active?.name);
