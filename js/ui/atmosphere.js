@@ -19,9 +19,17 @@ export function solarAtmosphere(state,now=new Date()){
  const available=['address','coords'].includes(state.prayerSource?.type)&&state.prayerDate===wall.date&&Number.isFinite(rise)&&Number.isFinite(set)&&set>rise;
  return {available,color:available?atmosphereColor(wall.seconds/3600,rise,set):night};
 }
+export function ambientColor(color,theme){
+ // Keep the selected theme's contrast: pastel skies for light themes, deep skies for dark.
+ return theme==='dark'?color:mix(color,theme==='nature'?[240,248,232]:[247,249,253],.85);
+}
 export function createAtmosphere({store,times}){
  const select=document.querySelector('#clock-face');
  const change=()=>store.update(d=>{d.clockFace=select.value;});select.addEventListener('change',change);
+ const button=document.createElement('button');button.type='button';button.id='ambient-toggle';button.className='ambient-toggle';
+ button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18M5 13a7 7 0 0 1 14 0M12 2v2M3 7l2 2m14 0 2-2"/></svg><span>Ambient</span><span class="ambient-state"></span>';
+ (document.querySelector('.theme-slot')||select).after(button);
+ const toggle=()=>store.update(d=>{d.ambientMode=!d.ambientMode;});button.addEventListener('click',toggle);
  const noticeKey='ikra-dynamic-notice-seen';
  let noticeSeen=false;
  try{noticeSeen=window.localStorage.getItem(noticeKey)==='1';}catch{}
@@ -30,27 +38,32 @@ export function createAtmosphere({store,times}){
  function sync(){
   select.value=store.state.clockFace;
   const solar=solarAtmosphere(store.state);
-  status.hidden=store.state.theme!=='dynamic';
+  const enabled=!!store.state.ambientMode;
+  button.setAttribute('aria-pressed',String(enabled));
+  button.setAttribute('aria-label',bilingual('Ambient modunu aç/kapat','Toggle Ambient mode'));
+  button.querySelector('.ambient-state').textContent=enabled?bilingual('Açık','On'):bilingual('Kapalı','Off');
+  status.hidden=!enabled;
   status.textContent=solar.available?bilingual(`Namaz konumu · Güneş ${store.state.prayerTimes['Güneş']} — Gün batımı ${store.state.prayerTimes.Sunset}`,`Prayer location · Sunrise ${store.state.prayerTimes['Güneş']} — Sunset ${store.state.prayerTimes.Sunset}`):bilingual('Gerçek güneş saatleri için Namaz vakitlerinden konumunu seç ve vakitleri yenile. Güncel veri gelene kadar sabit arka plan kullanılır.','Choose your location in Prayer Times and refresh to use actual solar times. A static background is used until current data is available.');
-  if(store.state.theme==='dynamic'){
-   const color=solar.color;
+  if(enabled){
+   const color=ambientColor(solar.color,store.state.theme);
    if(!solar.available && Date.now()-refreshAt>300000){refreshAt=Date.now();void times?.refresh();}
    document.body.style.setProperty('--atmosphere-color',`rgb(${color.join(',')})`);
-   if(last!=='dynamic'){
+   if(last!==store.state.theme){
     // Enter immediately so light-theme backgrounds never linger under light text.
     document.body.classList.remove('atmosphere-ready');
+    document.body.classList.add('ambient-active');
     window.getComputedStyle(document.body).backgroundColor;
     document.body.classList.add('atmosphere-ready');
    }
    if(!noticeSeen && window.ikraNotify){
     noticeSeen=true;
     try{window.localStorage.setItem(noticeKey,'1');}catch{}
-    window.ikraNotify(()=>bilingual('Arka plan, Namaz vakitlerinde seçtiğin konumun gerçek gün doğumu ve gün batımını takip eder.','The background follows actual sunrise and sunset at your selected Prayer Times location.'),{title:bilingual('Dinamik mod','Dynamic mode'),duration:5500});
+    window.ikraNotify(()=>bilingual('Arka plan, Namaz vakitlerinde seçtiğin konumun gerçek gün doğumu ve gün batımını takip eder.','The background follows actual sunrise and sunset at your selected Prayer Times location.'),{title:'Ambient mode',duration:5500});
    }
-  }else{document.body.classList.remove('atmosphere-ready');}
-  last=store.state.theme;
+  }else{document.body.classList.remove('atmosphere-ready','ambient-active');document.body.style.removeProperty('--atmosphere-color');}
+  last=enabled?store.state.theme:null;
  }
  const unsubscribe=store.subscribe(sync),interval=setInterval(sync,60000);
  document.addEventListener('visibilitychange',sync);document.addEventListener('ikra-language',sync);sync();
- return {dispose(){status.remove();document.removeEventListener('ikra-language',sync);document.body.classList.remove('atmosphere-ready');unsubscribe();clearInterval(interval);select.removeEventListener('change',change);document.removeEventListener('visibilitychange',sync);}};
+ return {dispose(){button.remove();button.removeEventListener('click',toggle);status.remove();document.removeEventListener('ikra-language',sync);document.body.classList.remove('atmosphere-ready','ambient-active');document.body.style.removeProperty('--atmosphere-color');unsubscribe();clearInterval(interval);select.removeEventListener('change',change);document.removeEventListener('visibilitychange',sync);}};
 }

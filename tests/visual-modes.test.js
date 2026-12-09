@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
-import {atmosphereColor,solarAtmosphere} from '../js/ui/atmosphere.js';
+import {atmosphereColor,solarAtmosphere,ambientColor} from '../js/ui/atmosphere.js';
 import {timerProgress} from '../js/ui/timer-art.js';
 import {createClockView} from '../js/ui/clock.js';
 import {createStore,migrateState} from '../js/services/store.js';
@@ -14,10 +14,10 @@ test('atmosphere wraps midnight continuously; timer fill clamps at both ends',()
 });
 test('visual preferences survive backup and invalid faces fall back safely',()=>{
  const mem=new Map(),storage={getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v)},store=createStore({storage});
- store.update(d=>{d.theme='dynamic';d.clockFace='hourglass';});
+ store.update(d=>{d.theme='nature';d.ambientMode=true;d.clockFace='hourglass';});
  const backup=createBackup({store,access:{require(){}},focus:{settle(){}},prayer:{settle(){}}});
  const saved=backup.export();store.update(d=>{d.theme='dark';d.clockFace='flip';});backup.restore(saved);
- assert.equal(store.state.theme,'dynamic');assert.equal(createStore({storage}).state.clockFace,'hourglass');
+ assert.equal(store.state.theme,'nature');assert.equal(store.state.ambientMode,true);assert.equal(createStore({storage}).state.clockFace,'hourglass');
  assert.equal(migrateState({...store.state,clockFace:'invalid'}).clockFace,'flip');
 });
 test('timer faces switch immediately at same time, fill correctly, and retain stopwatch digits',()=>{
@@ -33,18 +33,19 @@ test('timer faces switch immediately at same time, fill correctly, and retain st
  store.update(d=>{d.focusStyle='countdown';d.clockFace='flip';});clock.render();assert.ok(root.querySelector('.digit'));
  }finally{Object.assign(globalThis,old);dom.window.close();}
 });
-test('dynamic selection updates background, announces once and persists face selection',async()=>{
+test('ambient toggle preserves each theme, restores background, announces once and persists face selection',async()=>{
  const {createAtmosphere}=await import('../js/ui/atmosphere.js');
  const dom=new JSDOM('<select id="clock-face"><option value="flip">Flip</option><option value="hourglass">Hourglass</option></select>',{url:'https://ikra.test'});
  const old={document:globalThis.document,window:globalThis.window};Object.assign(globalThis,{document:dom.window.document,window:dom.window});
  let ui;try{
  window.ikraLanguage=()=> 'en';let notices=0;window.ikraNotify=()=>notices++;
  const store=createStore({storage:{getItem(){},setItem(){}}});ui=createAtmosphere({store});
- store.update(d=>{d.theme='dynamic';});assert.equal(notices,1);assert.match(document.body.style.getPropertyValue('--atmosphere-color'),/rgb/);
+ document.querySelector('#ambient-toggle').click();assert.equal(store.state.theme,'neumorphism');assert.equal(notices,1);assert.match(document.body.style.getPropertyValue('--atmosphere-color'),/rgb/);
  store.update(d=>{d.subject='Test';});assert.equal(notices,1);
- for(const theme of ['nature','neumorphism']){
-  store.update(d=>{d.theme=theme;});assert.equal(document.body.classList.contains('atmosphere-ready'),false);
-  store.update(d=>{d.theme='dynamic';});assert.equal(notices,1);assert.equal(document.body.classList.contains('atmosphere-ready'),true);
+ for(const theme of ['nature','neumorphism','dark']){
+  store.update(d=>{d.theme=theme;});assert.equal(document.body.classList.contains('ambient-active'),true);
+  document.querySelector('#ambient-toggle').click();assert.equal(store.state.theme,theme);assert.equal(document.body.classList.contains('ambient-active'),false);assert.equal(document.body.style.getPropertyValue('--atmosphere-color'),'');
+  document.querySelector('#ambient-toggle').click();assert.equal(store.state.theme,theme);assert.equal(notices,1);assert.equal(document.body.classList.contains('atmosphere-ready'),true);
  }
  ui.dispose();ui=createAtmosphere({store});assert.equal(notices,1);
  const select=document.querySelector('select');select.value='hourglass';select.dispatchEvent(new window.Event('change'));assert.equal(store.state.clockFace,'hourglass');
@@ -65,4 +66,11 @@ test('solar sunset uses API Sunset rather than adjusted Maghrib prayer time',asy
  const api=createPrayerAPI({fetcher:async()=>({ok:true,json:async()=>({data:{timings:{Fajr:'05:30',Sunrise:'07:20',Dhuhr:'12:00',Asr:'14:00',Maghrib:'16:17',Sunset:'16:12',Isha:'18:00'},meta:{timezone:'America/Toronto'}}})})});
  const result=await api.load({date:'2026-12-09',source:{type:'address',address:'Montreal'},method:2});
  assert.equal(result.times.Sunset,'16:12');assert.equal(result.times['Akşam'],'16:17');
+});
+
+test('legacy dynamic preference becomes independent ambient switch with readable light palettes',()=>{
+ const store=createStore({storage:{getItem(){},setItem(){}}});
+ const legacy=migrateState({...store.state,theme:'dynamic'});
+ assert.equal(legacy.theme,'dark');assert.equal(legacy.ambientMode,true);
+ for(const theme of ['nature','neumorphism'])for(const hour of [0,7,12,18,23])assert.ok(ambientColor(atmosphereColor(hour,7,18),theme).every(c=>c>195));
 });

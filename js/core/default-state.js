@@ -1,5 +1,6 @@
 export const fresh = () => ({
   theme: "neumorphism",
+  ambientMode: false,
   clockFace: "flip",
   dock: null,
   durations: { focus: 50, break: 10, long: 20 },

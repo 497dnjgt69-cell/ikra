@@ -118,8 +118,9 @@ export function normalizeBackup(payload, { fresh, isDateKey, names }) {
       throw Error("Sayaç süresi geçersiz.");
     if (n !== undefined) clean.durations[mode] = n;
   }
-  clean.theme = ["dark", "nature", "neumorphism", "dynamic"].includes(raw.theme)
-    ? raw.theme : "neumorphism";
+  clean.ambientMode = raw.ambientMode === true || raw.theme === "dynamic";
+  clean.theme = ["dark", "nature", "neumorphism"].includes(raw.theme)
+    ? raw.theme : raw.theme === "dynamic" ? "dark" : "neumorphism";
   clean.mode = ["focus", "break", "long", "clock"].includes(raw.mode)
     ? raw.mode
     : "focus";

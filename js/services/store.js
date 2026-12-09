@@ -13,8 +13,10 @@ export function migrateState(input, now = Date.now()) {
     input && input.timer && input.durations && Array.isArray(input.sessions);
   const state = { ...fresh(), ...(valid ? structuredClone(input) : {}) };
   state.schemaVersion = SCHEMA_VERSION;
+  state.ambientMode = state.ambientMode === true || state.theme === "dynamic";
+  if(state.theme === "dynamic") state.theme = "dark";
   if (!["flip", "crescent", "hourglass"].includes(state.clockFace)) state.clockFace="flip";
-  if (!["dark", "nature", "neumorphism", "dynamic"].includes(state.theme)) state.theme = "neumorphism";
+  if (!["dark", "nature", "neumorphism"].includes(state.theme)) state.theme = "neumorphism";
   state.dock = normalizeDock(state.dock);
   state.ankiGoal = normalizeAnkiGoal(state.ankiGoal);
   try { state.anki = normalizeAnki(state.anki); } catch { state.anki = null; }
@@ -59,7 +61,7 @@ export function migrateState(input, now = Date.now()) {
   state.books = normalizeBooks(state.books);
   state.tools = normalizeTools(state.tools);
   state.prayerTimer = null;
-  if (!["light", "dark", "nature", "neumorphism", "dynamic"].includes(state.theme))
+  if (!["light", "dark", "nature", "neumorphism"].includes(state.theme))
     state.theme = state.theme === "rose" ? "light" : "neumorphism";
   return state;
 }
