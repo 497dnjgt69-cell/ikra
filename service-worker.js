@@ -1,4 +1,4 @@
-const CACHE = "ikra-v1.23.2";
+const CACHE = "ikra-v1.24.0";
 
 const CORE = [
   "./",
@@ -11,6 +11,7 @@ const CORE = [
   "./ikra-icon-v2-maskable-512.png",
   "./css/ambient.css",
   "./css/base.css",
+  "./css/flashcards.css",
   "./css/glass.css",
   "./css/library.css",
   "./css/memo.css",
@@ -49,6 +50,7 @@ const CORE = [
   "./js/core/books.js",
   "./js/core/default-state.js",
   "./js/core/dock.js",
+  "./js/core/flashcards.js",
   "./js/core/focus-streak.js",
   "./js/core/memo.js",
   "./js/core/prayer-garden.js",
@@ -79,6 +81,7 @@ const CORE = [
   "./js/services/access.js",
   "./js/services/ambient-audio.js",
   "./js/services/backup.js",
+  "./js/services/flashcards.js",
   "./js/services/focus-timer.js",
   "./js/services/planner.js",
   "./js/services/prayer-timer.js",
@@ -96,6 +99,7 @@ const CORE = [
   "./js/ui/atmosphere.js",
   "./js/ui/clock.js",
   "./js/ui/dock-customizer.js",
+  "./js/ui/flashcards.js",
   "./js/ui/kerahat.js",
   "./js/ui/library.js",
   "./js/ui/memo.js",
@@ -202,3 +206,4 @@ self.addEventListener('notificationclick',event=>{
     else await self.clients.openWindow(url.href);
   }));
 });
+

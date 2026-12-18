@@ -35,6 +35,7 @@ export default function initialize() {
         .catch(() => {});
     };
     window.closePanel = async (dialog) => {
+      if (typeof dialog.ikraClose === "function") return dialog.ikraClose();
       if (!dialog.open || dialog.dataset.closing) return;
       dialog.dataset.closing = "true";
       const shell = dialog.querySelector(".dialog-shell");
@@ -63,3 +64,4 @@ export default function initialize() {
     };
   })();
 }
+
