@@ -1,5 +1,5 @@
 # IKRA Flashcards (v1)
-The Flashcards / Kartlar button opens a separate responsive workspace. Opening or closing it never changes the focus timer or Memo state.
+The Flashcards / Kartlar button opens a responsive main-panel workspace, just like Memo. Switching between modes preserves the running focus session, flashcard review session, and any unsaved flashcard editor input. Deck browsing is single-column; statistics, optional editor fields, import, and backup are progressively disclosed.
 
 ## Features
 - Decks and nested branches; linked parent/child cards; per-deck daily limits.
@@ -24,3 +24,4 @@ Native .apkg import/export, full Anki template compatibility/custom HTML/CSS and
 ## Tests
 `node --test tests/flashcards.test.js tests/offline.test.js` exercises the scheduler, deck nesting, card types, quotas, history/undo, imports, validation, and offline asset manifest.
 `npm ci && npm test` also exercises DOM flows and the existing application when its dev dependencies are available.
+

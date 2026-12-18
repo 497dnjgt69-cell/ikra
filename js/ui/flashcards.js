@@ -2,20 +2,20 @@ import { bilingual as b, localizedText } from '../i18n/bindings.js';
 import { DAY, RATINGS, TYPES, uid, newCollection, makeDeck, deckTree, descendants, deckPath, cardVariants, question, answer, normalizeAnswer, freshSchedule, schedule, queueFor, summary, reviewCard, undoReview, formatInterval, historySeries, forecast, safeMediaURL, parseDelimited, tomorrow, clozeGroups, deckOptions } from '../core/flashcards.js';
 import { makeFlashcardRepository, mediaKind, MAX_MEDIA, makeBackup, parseBackup } from '../services/flashcards.js';
 
-export function createFlashcards({repository=makeFlashcardRepository()}={}){
+export function createFlashcards({store,repository=makeFlashcardRepository()}={}){
   const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x;};
   const add=(parent,...children)=>{parent.append(...children.filter(Boolean));return parent;};
   const button=(label,fn,cls='fc-button')=>{const x=el('button',label,cls);x.type='button';x.onclick=()=>run(fn);return x;};
   const tr=()=>document.documentElement.lang!=='en';
   const icon=(s)=>el('span',s,'fc-symbol');
-  const tab=el('button',undefined);tab.id='flashcards-tab';tab.type='button';tab.setAttribute('aria-haspopup','dialog');tab.setAttribute('aria-controls','flashcards-hub');
+  const tab=el('button',undefined);tab.id='flashcards-tab';tab.type='button';tab.setAttribute('aria-pressed','false');tab.setAttribute('aria-controls','flashcards-hub');
   localizedText(tab,()=>b('Kartlar','Cards'));
   document.querySelector('#modes').append(tab);
-  const dialog=el('dialog',undefined,'fc-hub');dialog.id='flashcards-hub';dialog.dataset.i18nManaged='';dialog.setAttribute('aria-label','IKRA Flashcards');
-  document.body.append(dialog);
-  const shell=el('div',undefined,'fc-shell');dialog.append(shell);
-  const status=el('div','','fc-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.hidden=true;dialog.append(status);
-  let state=newCollection(),deckId=null,screen='home',filter='all',search='',selected=new Set(),session=null,lastReview=null,busy=false,disposed=false,editorDirty=false,detailId=null,urls=[];
+  const root=el('section',undefined,'fc-hub');root.id='flashcards-hub';root.dataset.i18nManaged='';root.setAttribute('aria-label','IKRA Flashcards');root.hidden=true;
+  document.querySelector('.hero').append(root);
+  const shell=el('div',undefined,'fc-shell');root.append(shell);
+  const status=el('div','','fc-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.hidden=true;root.append(status);
+  let state=newCollection(),deckId=null,screen='home',filter='all',search='',selected=new Set(),session=null,lastReview=null,busy=false,disposed=false,editorDirty=false,detailId=null,urls=[],loaded=false,loading=null,needsRender=false;
   const typeLabel=type=>({basic:b('Temel','Basic'),reverse:b('Çift yönlü','Two-way'),cloze:'Cloze',typed:b('Yazarak cevapla','Typed answer'),choice:b('Çoktan seçmeli','Multiple choice'),occlusion:b('Görsel maskeleme','Image occlusion')})[type]||type;
   const stageLabel=c=>c.suspended?b('Askıda','Suspended'):c.buriedUntil>Date.now()?b('Bugün gizli','Buried'):({new:b('Yeni','New'),learning:b('Öğreniliyor','Learning'),relearning:b('Yeniden öğreniliyor','Relearning'),review:b('Tekrar','Review')})[c.stage];
   const currentDeck=()=>state.decks.find(d=>d.id===deckId);
@@ -26,63 +26,72 @@ export function createFlashcards({repository=makeFlashcardRepository()}={}){
   async function run(fn){if(disposed||busy)return;try{await fn();}catch(e){console.error('Flashcards',e);notify(b('İşlem tamamlanamadı: ','Could not complete: ')+(e?.message||e),true);}}
   async function mutate(fn,media=[]){
     if(busy)throw Error('Another save is in progress');
-    busy=true;dialog.setAttribute('aria-busy','true');
+    busy=true;root.setAttribute('aria-busy','true');
     try{const result=await repository.mutate(fn,{media});state=result.state;return result.result;}
-    finally{busy=false;dialog.removeAttribute('aria-busy');}
+    finally{busy=false;root.removeAttribute('aria-busy');}
   }
   function releaseURLs(){for(const url of urls)URL.revokeObjectURL(url);urls=[];}
   function selectDeck(id){if(!leaveEditor())return;deckId=id;screen='home';selected.clear();session=null;render();}
   function leaveEditor(){if(editorDirty&&!window.confirm(b('Kaydedilmemiş değişikliklerden vazgeçilsin mi?','Discard unsaved changes?')))return false;editorDirty=false;return true;}
   function navigate(next){if(!leaveEditor())return;screen=next;session=null;render();}
-  function close(){if(!busy&&leaveEditor())dialog.close();}
-  dialog.ikraClose=close;
-  async function open(){if(!dialog.open)dialog.showModal();tab.setAttribute('aria-expanded','true');if(editorDirty)return;state=await repository.read();if(deckId&&!currentDeck())deckId=null;screen='home';session=null;render();}
-  tab.onclick=()=>run(open);
-  dialog.addEventListener('close',()=>{tab.setAttribute('aria-expanded','false');releaseURLs();});
-  dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
+  function sync(){
+    const active=!!store.state.flashcardsView,opening=active&&root.hidden;
+    root.hidden=!active;document.body.classList.toggle('flashcards-active',active);
+    tab.classList.toggle('active',active);tab.setAttribute('aria-pressed',String(active));
+    if(!active){root.querySelectorAll('audio,video').forEach(node=>node.pause());return;}
+    if(!opening)return;
+    // Keep an in-progress review or unsaved editor intact when visiting another IKRA mode.
+    if(loaded){if(needsRender)render();return;}
+    shell.replaceChildren(el('p',b('Kartlar yükleniyor…','Loading cards…'),'fc-loading'));
+    if(!loading)loading=repository.read().then(data=>{
+      if(disposed)return;state=data;loaded=true;if(deckId&&!currentDeck())deckId=null;render();
+    }).catch(error=>{if(disposed)return;notify(b('Kartlar yüklenemedi. ','Could not load cards. ')+(error?.message||''),true);shell.replaceChildren(button(b('Tekrar dene','Try again'),()=>{root.hidden=true;sync();}));}).finally(()=>loading=null);
+  }
+  tab.onclick=()=>run(()=>store.update(d=>{d.flashcardsView=true;d.memoView=false;d.prayerHub=false;}));
   function header(){
-    const row=el('header',undefined,'fc-header'),brand=el('div',undefined,'fc-brand'),mark=el('div',undefined,'fc-mark');mark.append(el('span'),el('span'),el('span'));
-    add(brand,mark,add(el('div'),el('strong','IKRA'),el('span','Flashcards')));
-    const nav=el('nav',undefined,'fc-nav');for(const [key,label] of [['home',b('Çalış','Study')],['browse',b('Kartlar','Browse')],['stats',b('İstatistik','Insights')]]){
+    const row=el('header',undefined,'fc-header'),nav=el('nav',undefined,'fc-nav');
+    nav.setAttribute('aria-label',b('Kart menüsü','Cards navigation'));
+    for(const [key,label] of [['home',b('Desteler','Decks')],['browse',b('Kartlar','Browse')],['stats',b('İstatistik','Insights')]]){
       const x=button(label,()=>navigate(key));x.setAttribute('aria-current',screen===key?'page':'false');nav.append(x);
     }
-    add(row,brand,nav,button(b('Kapat ×','Close ×'),close,'fc-button fc-close'));return row;
-  }
-  function sidebar(){
-    const aside=el('aside',undefined,'fc-sidebar'),top=el('div',undefined,'fc-side-top');add(top,el('h2',b('Desteler','Decks')),button('+',()=>deckEditor(null,null),'fc-button fc-square'));top.lastChild.setAttribute('aria-label',b('Deste ekle','Add deck'));aside.append(top);
-    const tree=el('div',undefined,'fc-tree');
-    const item=(id,name,depth,count)=>{const x=button('',()=>selectDeck(id),'fc-deck');x.style.setProperty('--depth',Math.min(depth,8));x.setAttribute('aria-current',deckId===id?'true':'false');add(x,icon(id?'▱':'◫'),el('span',name),el('small',String(count)));return x;};
-    tree.append(item(null,b('Tüm kartlar','All cards'),0,summary(state).due));
-    for(const d of deckTree(state.decks))tree.append(item(d.id,d.name,d.depth,summary(state,d.id).due));
-    aside.append(tree);
-    if(currentDeck()){const opts=el('div',undefined,'fc-side-actions');add(opts,button(b('+ Alt dal','+ Branch'),()=>deckEditor(null,deckId)),button(b('Deste ayarları','Deck settings'),()=>deckEditor(currentDeck())));aside.append(opts);}
-    const data=add(el('div',undefined,'fc-side-bottom'),button(b('İçe aktar','Import'),()=>navigate('import')),button(b('Yedekle','Backup'),()=>navigate('backup')));aside.append(data);return aside;
+    const more=el('details',undefined,'fc-more'),trigger=el('summary',b('Diğer','More'),'fc-button');trigger.setAttribute('aria-label',b('Diğer kart işlemleri','More card actions'));
+    more.append(trigger,add(el('div',undefined,'fc-more-menu'),button(b('İçe aktar','Import'),()=>navigate('import')),button(b('Yedekle','Backup'),()=>navigate('backup'))));
+    add(row,nav,more);return row;
   }
   function frame({side=true}={}){
-    releaseURLs();shell.replaceChildren();shell.append(header());
-    const layout=el('div',undefined,side?'fc-layout':'fc-layout fc-full');if(side)layout.append(sidebar());
-    const main=el('main',undefined,'fc-main');layout.append(main);shell.append(layout);return main;
+    releaseURLs();shell.replaceChildren();if(side)shell.append(header());
+    const main=el('div',undefined,'fc-main'+(side?'':' fc-study-main'));shell.append(main);return main;
+  }
+  function scopePicker(){
+    const holder=el('div',undefined,'fc-scope'),x=select([['',b('Tüm desteler','All decks')],...deckTree(state.decks).map(d=>[d.id,deckPath(state.decks,d.id)])],deckId||'');
+    x.setAttribute('aria-label',b('Deste filtresi','Deck filter'));x.onchange=()=>{deckId=x.value||null;selected.clear();render();};
+    return add(holder,x);
   }
   function heading(main,title,sub,actions=[]){const top=el('div',undefined,'fc-heading'),words=el('div');add(words,el('h1',title),sub?el('p',sub):null);add(top,words,add(el('div',undefined,'fc-actions'),...actions));main.append(top);}
   const metric=(label,value,cls='')=>add(el('div',undefined,'fc-metric '+cls),el('strong',String(value)),el('span',label));
   function addCardAction(){return button(b('+ Yeni kart','+ Add card'),()=>state.decks.length?cardEditor():deckEditor(null,null,true),'fc-button fc-primary');}
   function home(){
-    const m=frame(),s=summary(state,deckId);heading(m,currentDeck()?.name||b('Çalışma alanım','My study space'),currentDeck()?deckPath(state.decks,deckId):b('Hatırla, tekrar et, kalıcı öğren.','Recall, review, retain.'),[addCardAction()]);
-    const hero=el('section',undefined,'fc-hero'),left=el('div');
-    add(left,el('p',b('Bugünkü tekrarların','Today’s review'),'fc-hero-label'),el('strong',String(s.due),'fc-hero-number'),el('span',b('çalışılabilir kart','cards ready to study')));
-    const actions=el('div',undefined,'fc-hero-actions');const start=button(b('Tekrara başla →','Start review →'),()=>startStudy('due'),'fc-button fc-start');start.disabled=!s.due;
-    const cram=button(b('Serbest pratik','Free practice'),()=>startStudy('cram'),'fc-button');cram.disabled=!scoped().some(c=>!c.suspended&&c.buriedUntil<=Date.now());
+    const m=frame(),s=summary(state,deckId),deck=currentDeck();
+    if(deck)m.append(button(b('← Üst desteye dön','← Back to decks'),()=>selectDeck(deck.parentId||null),'fc-back'));
+    heading(m,deck?.name||b('Flashcards','Flashcards'),deck?deckPath(state.decks,deckId):null,[addCardAction()]);
+    const hero=el('section',undefined,'fc-hero'),left=el('div',undefined,'fc-review-info');
+    add(left,el('strong',String(s.due),'fc-hero-number'),el('span',b('tekrara hazır kart','cards ready to review')));
+    const actions=el('div',undefined,'fc-hero-actions'),start=button(b('Tekrara başla →','Start review →'),()=>startStudy('due'),'fc-button fc-primary');start.disabled=!s.due;
+    const cram=button(b('Serbest pratik','Free practice'),()=>startStudy('cram'),'fc-button fc-quiet');cram.disabled=!scoped().some(c=>!c.suspended&&c.buriedUntil<=Date.now());
     add(actions,start,cram);add(hero,left,actions);m.append(hero);
-    m.append(add(el('div',undefined,'fc-metrics'),metric(b('Yeni','New'),s.new,'fc-blue'),metric(b('Öğreniliyor','Learning'),s.learning,'fc-amber'),metric(b('Tekrar','Due review'),s.review,'fc-green'),metric(b('Pekişmiş','Mature'),s.mastered)));
-    const bottom=el('div',undefined,'fc-home-grid'),panel=el('section',undefined,'fc-panel');
-    panel.append(el('h2',b('Desteler','Decks')));
+    const counts=el('div',undefined,'fc-quick-counts');for(const [name,n] of [[b('Yeni','New'),s.new],[b('Öğreniliyor','Learning'),s.learning],[b('Tekrar','Review'),s.review]])counts.append(add(el('span'),el('strong',String(n)),el('span',name)));m.append(counts);
+    const panel=el('section',undefined,'fc-deck-list'),top=el('div',undefined,'fc-list-heading');
+    const title=el('h2',deck?b('Alt desteler','Subdecks'):b('Destelerin','Your decks'));
+    const deckActions=add(el('div',undefined,'fc-actions'),deck?button(b('Ayarlar','Settings'),()=>deckEditor(deck),'fc-button fc-quiet'):null,button(deck?b('+ Alt deste','+ Branch'):b('+ Deste','+ Deck'),()=>deckEditor(null,deckId),'fc-button'));
+    add(top,title,deckActions);panel.append(top);
     const decks=state.decks.filter(d=>d.parentId===deckId);
-    for(const d of decks){const ds=summary(state,d.id),x=button('',()=>selectDeck(d.id),'fc-deck-card');add(x,icon('▱'),add(el('div'),el('strong',d.name),el('small',ds.total+' '+b('kart','cards'))),el('span',String(ds.due),'fc-count'));panel.append(x);}
-    if(!decks.length)panel.append(el('p',b('Bir deste veya alt dal oluştur.','Create a deck or branch.'),'fc-muted'));
-    panel.append(button(b('+ Deste oluştur','+ Create deck'),()=>deckEditor(null,deckId)));
-    const activity=add(el('section',undefined,'fc-panel'),el('h2',b('Bugünkü ilerleme','Today’s progress')),add(el('div',undefined,'fc-split'),metric(b('Tekrar','Reviews'),s.reviewed),metric(b('Hatırlama','Recall'),s.recall===null?'—':s.recall+'%')),el('h3',b('Son 14 gün','Last 14 days')),bars(historySeries(state,deckId),b('Tekrar sayısı','Reviews')));
-    add(bottom,panel,activity);m.append(bottom);
-    if(!state.cards.length)m.append(add(el('section',undefined,'fc-empty'),el('h3',b('İlk kartını oluştur','Create your first card')),el('p',b('Notlarını desteler, alt dallar ve resimli, sesli veya videolu kartlarla düzenle.','Organize notes into decks, branches and cards with images, audio or video.')),button(b('Örnek kartlarla dene','Try sample cards'),sample,'fc-button')));
+    for(const d of decks){
+      const ds=summary(state,d.id),row=button('',()=>selectDeck(d.id),'fc-deck-card');
+      add(row,el('span','▱','fc-folder'),add(el('div'),el('strong',d.name),el('small',ds.total+' '+b('kart','cards'))),el('span',ds.due+' '+b('hazır','due'),'fc-count'),el('span','›','fc-chevron'));panel.append(row);
+    }
+    if(!decks.length)panel.append(el('p',deck?b('Henüz alt deste yok.','No subdecks yet.'):b('İlk desteni oluştur ve kartlarını ekle.','Create your first deck and add cards.'),'fc-empty'));
+    m.append(panel);
+    if(!state.cards.length&&!state.decks.length)m.append(button(b('Örnek kartlarla dene','Try sample cards'),sample,'fc-button fc-quiet fc-sample'));
   }
   async function sample(){await mutate(s=>{const d=makeDeck(b('Örnek çalışma','Sample study'));s.decks.push(d);const branch=makeDeck(b('Öğrenme','Learning'),d.id);s.decks.push(branch);s.cards.push(...cardVariants({deckId:branch.id,type:'basic',front:b('Aktif hatırlama nedir?','What is active recall?'),back:b('Bilgiyi kaynağa bakmadan zihinden geri çağırma.','Retrieving information from memory without looking at the source.'),tags:['learning']}),...cardVariants({deckId:branch.id,type:'cloze',front:b('Aralıklı tekrar, çalışmayı {{c1::zamana yayar}}.','Spaced repetition distributes practice {{c1::over time}}.'),back:'',tags:['learning']}));deckId=d.id;});render();}
   function bars(series,label){
@@ -90,7 +99,7 @@ export function createFlashcards({repository=makeFlashcardRepository()}={}){
     for(const x of series){const col=el('div',undefined,'fc-barcol'),bar=el('div',undefined,'fc-bar');bar.style.height=Math.max(3,x.count/max*100)+'%';bar.title=x.key+': '+x.count;add(col,el('small',String(x.count)),add(el('div',undefined,'fc-bartrack'),bar),el('span',x.key.slice(8)));chart.append(col);}return chart;
   }
   function stats(){
-    const m=frame(),s=summary(state,deckId);heading(m,b('Öğrenme analizi','Learning insights'),currentDeck()?.name||b('Tüm desteler','All decks'));
+    const m=frame(),s=summary(state,deckId);heading(m,b('İstatistikler','Insights'),null);m.append(scopePicker());
     m.append(add(el('div',undefined,'fc-metrics'),metric(b('Toplam kart','Total cards'),s.total),metric(b('Bugün tekrar','Reviews today'),s.reviewed),metric(b('Hatırlama','Recall'),s.recall===null?'—':s.recall+'%'),metric(b('Pekişmiş','Mature'),s.mastered)));
     m.append(add(el('section',undefined,'fc-panel'),el('h2',b('Son 14 gün · tekrarlar','Reviews · last 14 days')),bars(historySeries(state,deckId),b('Günlük tekrarlar','Daily reviews'))),add(el('section',undefined,'fc-panel'),el('h2',b('Önümüzdeki 7 gün · planlanan tekrar','Scheduled reviews · next 7 days')),bars(forecast(state,deckId),b('Planlanan tekrar','Scheduled reviews'))));
     const ids=descendants(state.decks,deckId),logs=state.history.filter(h=>ids.has(h.deckId)),ratings=add(el('section',undefined,'fc-panel'),el('h2',b('Tüm cevaplar','All ratings')));
@@ -108,7 +117,7 @@ export function createFlashcards({repository=makeFlashcardRepository()}={}){
     const opt=deckOptions(deck?.options),options=el('div',undefined,'fc-form-grid');
     const lim=field(options,b('Günlük yeni kart sınırı','New cards per day'),input(opt.newLimit,'number'));lim.min=0;lim.max=9999;lim.required=true;
     const reviews=field(options,b('Günlük tekrar sınırı','Reviews per day'),input(opt.reviewLimit,'number'));reviews.min=0;reviews.max=99999;reviews.required=true;
-    const easy=field(options,b('İlk kolay tekrar (gün)','First easy interval (days)'),input(opt.easyDays,'number'));easy.min=2;easy.max=30;easy.required=true;form.append(options);
+    const easy=field(options,b('İlk kolay tekrar (gün)','First easy interval (days)'),input(opt.easyDays,'number'));easy.min=2;easy.max=30;easy.required=true;const advanced=el('details',undefined,'fc-disclosure');advanced.append(el('summary',b('Tekrar ayarları','Review settings')),options);advanced.open=!!deck;form.append(advanced);
     const save=el('button',b('Kaydet','Save'),'fc-button fc-primary');save.type='submit';const actions=add(el('div',undefined,'fc-actions'),save);
     if(deck)actions.append(button(b('Desteyi sil','Delete deck'),async()=>{const ids=descendants(state.decks,deck.id),count=state.cards.filter(c=>ids.has(c.deckId)).length;if(!window.confirm(b(`${count} kart ve alt dallar silinecek. Devam?`,`Delete ${count} cards and all subdecks?`)))return;await mutate(s=>{const removed=descendants(s.decks,deck.id),removedCards=new Set(s.cards.filter(c=>removed.has(c.deckId)).map(c=>c.id));s.decks=s.decks.filter(d=>!removed.has(d.id));s.cards=s.cards.filter(c=>!removedCards.has(c.id));s.cards.forEach(c=>{if(removedCards.has(c.parentId))c.parentId=null;});s.history=s.history.filter(h=>!removedCards.has(h.cardId));});deckId=null;editorDirty=false;screen='home';render();},'fc-button fc-danger'));
     form.append(actions);form.oninput=()=>editorDirty=true;
@@ -129,7 +138,7 @@ export function createFlashcards({repository=makeFlashcardRepository()}={}){
   }
   function formatToolbar(target){
     const row=el('div',undefined,'fc-format');for(const [label,open,close] of [['B','**','**'],['I','*','*'],['S','~~','~~'],['Code','`','`'],['Cloze','{{c1::','}}']]){
-      row.append(button(label,()=>{const start=target.selectionStart,end=target.selectionEnd;target.setRangeText(open+target.value.slice(start,end)+close,start,end,'end');target.focus();editorDirty=true;}));}
+      const control=button(label,()=>{const start=target.selectionStart,end=target.selectionEnd;target.setRangeText(open+target.value.slice(start,end)+close,start,end,'end');target.focus();editorDirty=true;});if(label==='Cloze')control.dataset.clozeTool='';row.append(control);}
     return row;
   }
   async function resolveMedia(media,pending){
@@ -149,24 +158,25 @@ export function createFlashcards({repository=makeFlashcardRepository()}={}){
   }
   function cardEditor(card=null,parentCard=null){
     if(!leaveEditor())return;if(!state.decks.length){deckEditor(null,null,true);return;}
-    screen='cardEditor';const m=frame();heading(m,card?b('Kartı düzenle','Edit card'):parentCard?b('Bağlı alt kart','Linked branch card'):b('Yeni flashcard','New flashcard'),null,[button(b('Vazgeç','Cancel'),()=>navigate('browse'))]);
-    const form=el('form',undefined,'fc-card-editor'),main=el('section',undefined,'fc-panel'),aside=el('section',undefined,'fc-panel'),grid=el('div',undefined,'fc-form-grid');
+    screen='cardEditor';const m=frame();heading(m,card?b('Kartı düzenle','Edit card'):parentCard?b('Bağlı alt kart','Linked branch card'):b('Yeni kart','New card'),null,[button(b('Vazgeç','Cancel'),()=>navigate('browse'))]);
+    const form=el('form',undefined,'fc-card-editor'),main=el('section',undefined,'fc-panel'),aside=el('div',undefined,'fc-optional'),meta=el('details',undefined,'fc-disclosure'),attachments=el('details',undefined,'fc-disclosure'),grid=el('div',undefined,'fc-form-grid');
     const deck=field(grid,b('Deste','Deck'),select(deckTree(state.decks).map(d=>[d.id,deckPath(state.decks,d.id)]),card?.deckId||parentCard?.deckId||deckId||state.decks[0].id));
     const type=field(grid,b('Kart türü','Card type'),select(TYPES.map(x=>[x,typeLabel(x)]),card?.type||'basic'));if(card)type.disabled=true;
     main.append(grid);
     const front=textarea(card?.front||'',5),back=textarea(card?.back||'',5);field(main,b('Ön yüz / soru','Front / question'),front);main.append(formatToolbar(front));field(main,b('Arka yüz / cevap','Back / answer'),back);main.append(formatToolbar(back));
     const guide=el('p','','fc-muted');main.append(guide);
     const choices=textarea(card?.choices?.join('\n')||'',4);field(main,b('Yanlış seçenekler · satır başına bir','Distractors · one per line'),choices);
-    const tags=field(aside,b('Etiketler · virgülle ayır','Tags · comma separated'),input(card?.tags?.join(', ')||''));
-    const hint=field(aside,b('İpucu','Hint'),textarea(card?.hint||'',2));const extra=field(aside,b('Ek açıklama / kaynak','Extra notes / source'),textarea(card?.extra||'',3));
-    const candidates=state.cards.filter(c=>c.id!==card?.id);const parent=field(aside,b('Bağlı üst kart','Parent card'),select([['',b('Bağımsız kart','No parent')],...candidates.map(c=>[c.id,(question(c)||typeLabel(c.type)).slice(0,95)])],card?.parentId||parentCard?.id||''));
+    meta.append(el('summary',b('Etiket, ipucu ve bağlantılı kart','Tags, hint & linked card')));attachments.append(el('summary',b('Medya ekle · görsel, ses, video','Add media · image, audio, video')));aside.append(meta,attachments);
+    const tags=field(meta,b('Etiketler · virgülle ayır','Tags · comma separated'),input(card?.tags?.join(', ')||''));
+    const hint=field(meta,b('İpucu','Hint'),textarea(card?.hint||'',2));const extra=field(meta,b('Ek açıklama / kaynak','Extra notes / source'),textarea(card?.extra||'',3));
+    const candidates=state.cards.filter(c=>c.id!==card?.id);const parent=field(meta,b('Bağlı üst kart','Parent card'),select([['',b('Bağımsız kart','No parent')],...candidates.map(c=>[c.id,(question(c)||typeLabel(c.type)).slice(0,95)])],card?.parentId||parentCard?.id||''));
     const media=structuredClone(card?.media||[]),masks=structuredClone(card?.masks||[]),pending=[],mediaList=el('div',undefined,'fc-media-list'),maskArea=el('div',undefined,'fc-mask-area'),maskCount=el('p','','fc-muted');
-    aside.append(el('h3',b('Medya','Media')),mediaList);
-    const side=field(aside,b('Medya konumu','Media side'),select([['front',b('Ön yüz','Front')],['back',b('Arka yüz','Back')]],'front'));
-    const upload=field(aside,b('Dosya ekle · maks. 50 MB','Attach file · max 50 MB'),input('','file'));upload.accept='image/png,image/jpeg,image/webp,image/gif,image/avif,audio/*,video/*';upload.multiple=true;
-    const url=field(aside,b('HTTPS medya / video bağlantısı','HTTPS media / video URL'),input('','url'));
-    const kind=field(aside,b('Bağlantı türü','Link type'),select([['link',b('Web / YouTube bağlantısı','Web / YouTube link')],['image',b('Görsel','Image')],['audio',b('Ses','Audio')],['video',b('Video dosyası','Video file')]],'link'));
-    aside.append(button(b('Bağlantı ekle','Add URL'),()=>{const clean=safeMediaURL(url.value);if(!clean){notify(b('Geçerli bir HTTPS adresi gir.','Enter a valid HTTPS URL.'),true);return;}media.push({url:clean,kind:kind.value,side:side.value,name:clean});url.value='';editorDirty=true;showMedia();}));
+    attachments.append(mediaList);
+    const side=field(attachments,b('Medya konumu','Media side'),select([['front',b('Ön yüz','Front')],['back',b('Arka yüz','Back')]],'front'));
+    const upload=field(attachments,b('Dosya ekle · maks. 50 MB','Attach file · max 50 MB'),input('','file'));upload.accept='image/png,image/jpeg,image/webp,image/gif,image/avif,audio/*,video/*';upload.multiple=true;
+    const url=field(attachments,b('HTTPS medya / video bağlantısı','HTTPS media / video URL'),input('','url'));
+    const kind=field(attachments,b('Bağlantı türü','Link type'),select([['link',b('Web / YouTube bağlantısı','Web / YouTube link')],['image',b('Görsel','Image')],['audio',b('Ses','Audio')],['video',b('Video dosyası','Video file')]],'link'));
+    attachments.append(button(b('Bağlantı ekle','Add URL'),()=>{const clean=safeMediaURL(url.value);if(!clean){notify(b('Geçerli bir HTTPS adresi gir.','Enter a valid HTTPS URL.'),true);return;}media.push({url:clean,kind:kind.value,side:side.value,name:clean});url.value='';editorDirty=true;showMedia();}));
     function showMedia(){
       mediaList.replaceChildren();maskArea.replaceChildren();
       media.forEach((item,i)=>{const row=add(el('div',undefined,'fc-attachment'),el('span',item.kind==='image'?'▧':item.kind==='audio'?'♪':item.kind==='video'?'▶':'↗'),el('span',item.name||item.kind),button('×',()=>{if(item.kind==='image'&&item.side==='front')masks.splice(0);media.splice(i,1);editorDirty=true;showMedia();},'fc-button fc-square'));mediaList.append(row);});
@@ -178,10 +188,10 @@ export function createFlashcards({repository=makeFlashcardRepository()}={}){
     }
     upload.onchange=()=>run(()=>{const files=[...upload.files];for(const f of files){const k=mediaKind(f);if(!k||f.size>MAX_MEDIA)throw Error(b('Desteklenmeyen dosya veya 50 MB sınırı.','Unsupported file or 50 MB limit.'));}
       for(const f of files){const id=uid();pending.push({id,blob:f});media.push({id,kind:mediaKind(f),side:side.value,name:f.name});}upload.value='';editorDirty=true;showMedia();});
-    function updateType(){const c=type.value;choices.parentElement.hidden=c!=='choice';maskArea.hidden=c!=='occlusion';
-      guide.textContent=c==='cloze'?b('Örn. Kalp {{c1::dört}} odacıktan oluşur. c2 ikinci bir kart üretir.','E.g. The heart has {{c1::four}} chambers. c2 creates another card.'):c==='reverse'?b('İki yönde ayrı tekrar planı oluşturulur.','Creates a separate schedule for each direction.'):c==='typed'?b('Yazdığın cevap kaydedilmiş cevapla karşılaştırılır.','Your typed answer is compared with the saved answer.'):c==='choice'?b('Arka yüzde doğru cevabı yaz.','Put the correct answer on the back.'):c==='occlusion'?b('Medya alanında görsel ekle ve maske çiz.','Attach an image and draw masks below.'):'';
+    function updateType(){const c=type.value;choices.parentElement.hidden=c!=='choice';maskArea.hidden=c!=='occlusion';if(c==='occlusion')attachments.open=true;main.querySelectorAll('[data-cloze-tool]').forEach(x=>x.hidden=c!=='cloze');
+      guide.hidden=c==='basic';guide.textContent=c==='cloze'?b('Örn. Kalp {{c1::dört}} odacıktan oluşur. c2 ikinci bir kart üretir.','E.g. The heart has {{c1::four}} chambers. c2 creates another card.'):c==='reverse'?b('İki yönde ayrı tekrar planı oluşturulur.','Creates a separate schedule for each direction.'):c==='typed'?b('Yazdığın cevap kaydedilmiş cevapla karşılaştırılır.','Your typed answer is compared with the saved answer.'):c==='choice'?b('Arka yüzde doğru cevabı yaz.','Put the correct answer on the back.'):c==='occlusion'?b('Medya alanında görsel ekle ve maske çiz.','Attach an image and draw masks below.'):'';
       showMedia();}
-    type.onchange=updateType;main.append(maskArea);
+    type.onchange=updateType;attachments.append(maskArea);meta.open=!!(card?.tags?.length||card?.hint||card?.extra||card?.parentId||parentCard);attachments.open=!!media.length||type.value==='occlusion';
     const preview=button(b('Önizle','Preview'),()=>{const previewBox=el('section',undefined,'fc-preview fc-panel');previewBox.append(el('h3',b('Önizleme','Preview')),renderText(front.value),el('hr'),renderText(back.value));form.querySelector('.fc-preview')?.remove();form.append(previewBox);});
     const save=el('button',b('Kartı kaydet','Save card'),'fc-button fc-primary');save.type='submit';
     const actions=add(el('div',undefined,'fc-editor-actions'),preview,save);form.append(main,aside,actions);m.append(form);updateType();form.oninput=()=>editorDirty=true;
@@ -204,7 +214,7 @@ export function createFlashcards({repository=makeFlashcardRepository()}={}){
     });};front.focus();
   }
   function browse(){
-    const m=frame();heading(m,b('Kart koleksiyonu','Card collection'),currentDeck()?.name||b('Tüm desteler','All decks'),[addCardAction()]);
+    const m=frame();heading(m,b('Kart koleksiyonu','Card collection'),null,[addCardAction()]);m.append(scopePicker());
     const tools=el('div',undefined,'fc-browse-tools'),q=input(search,'search');q.placeholder=b('Soru, cevap, etiket ara…','Search question, answer, tags…');
     const f=select([['all',b('Tümü','All')],['due',b('Tekrar zamanı','Due')],['new',b('Yeni','New')],['review',b('Tekrar','Review')],['flag',b('İşaretli','Flagged')],['suspend',b('Askıda','Suspended')],['buried',b('Bugün gizli','Buried')]],filter);const table=el('div',undefined,'fc-table'),bulk=el('div',undefined,'fc-actions fc-bulk');
     function draw(){selected=new Set([...selected].filter(id=>cardById(id)));table.replaceChildren();bulk.replaceChildren();
@@ -214,7 +224,7 @@ export function createFlashcards({repository=makeFlashcardRepository()}={}){
       for(const c of list){const check=el('input');check.type='checkbox';check.checked=selected.has(c.id);check.setAttribute('aria-label',b('Kart seç','Select card'));check.onchange=()=>{check.checked?selected.add(c.id):selected.delete(c.id);draw();};
         const info=add(el('div',undefined,'fc-card-info'),el('strong',(question(c)||typeLabel(c.type)).slice(0,160)),el('small',deckPath(state.decks,c.deckId)+' · '+typeLabel(c.type)+(c.parentId?' · ↳':'')),c.tags.length?el('small',c.tags.map(t=>'#'+t).join(' ')):null);
         const dueText=c.stage==='new'?'':new Date(c.due).toLocaleDateString();const status=add(el('div',undefined,'fc-card-status'),el('span',stageLabel(c)),el('small',dueText));
-        const buttons=add(el('div',undefined,'fc-row-actions'),button(b('Gör','View'),()=>cardDetail(c)),button(b('Düzenle','Edit'),()=>cardEditor(c)),button('↳',()=>cardEditor(null,c),'fc-button fc-square'),button(c.flag?'★':'☆',async()=>{await mutate(s=>{const item=s.cards.find(x=>x.id===c.id);if(item)item.flag=!item.flag;});draw();},'fc-button fc-square'));buttons.children[2].title=b('Bağlı kart ekle','Add linked card');buttons.children[3].title=b('İşaretle','Flag');
+        const buttons=add(el('div',undefined,'fc-row-actions'),button(b('Aç','Open'),()=>cardDetail(c),'fc-button'),button(c.flag?'★':'☆',async()=>{await mutate(s=>{const item=s.cards.find(x=>x.id===c.id);if(item)item.flag=!item.flag;});draw();},'fc-button fc-square'));buttons.children[1].title=b('İşaretle','Flag');
         table.append(add(el('article',undefined,'fc-table-row'),check,info,status,buttons));}
       if(!list.length)table.append(el('p',b('Bu filtrede kart yok.','No cards match this filter.'),'fc-empty'));
       bulk.append(el('span',list.length+' '+b('kart','cards')+' · '+selected.size+' '+b('seçili','selected')));
@@ -255,9 +265,9 @@ export function createFlashcards({repository=makeFlashcardRepository()}={}){
     if(!c){const done=add(el('section',undefined,'fc-complete'),el('div','✓','fc-check'),el('h1',b('Tur tamamlandı','Round complete')),el('p',session.done+' '+b('kart çalışıldı.','cards studied.')),button(b('Destelere dön','Back to decks'),()=>navigate('home'),'fc-button fc-primary'));if(lastReview)done.append(button(b('Son cevabı geri al','Undo last review'),undo));m.append(done);return;}
     const progress=el('progress',undefined,'fc-progress');progress.max=Math.max(session.total,1);progress.value=session.done;progress.setAttribute('aria-label',b('Oturum ilerlemesi','Session progress'));
     const meta=add(el('div',undefined,'fc-session-meta'),el('span',deckPath(state.decks,c.deckId)+' · '+typeLabel(c.type)),el('span',session.done+' / '+session.total));m.append(meta,progress);
-    const card=el('section',undefined,'fc-study-card');card.append(el('small',b('SORU','QUESTION'),'fc-card-label'),renderText(question(c,session.revealed)));
+    const card=el('section',undefined,'fc-study-card');card.tabIndex=-1;card.append(el('small',b('SORU','QUESTION'),'fc-card-label'),renderText(question(c,session.revealed)));
     for(const media of c.media.filter(m=>m.side==='front'))mediaElement(media,card,c.type==='occlusion'&&media.kind==='image'?{masks:c.masks,target:c.maskIndex,revealed:session.revealed}:{});
-    if(c.type==='typed'&&!session.revealed){const typed=input(session.typed);typed.placeholder=b('Cevabını yaz…','Type your answer…');typed.oninput=()=>session.typed=typed.value;typed.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();reveal();}};card.append(typed);requestAnimationFrame(()=>typed.focus());}
+    if(c.type==='typed'&&!session.revealed){const typed=input(session.typed);typed.placeholder=b('Cevabını yaz…','Type your answer…');typed.oninput=()=>session.typed=typed.value;typed.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();reveal();}};card.append(typed);queueMicrotask(()=>{if(typed.isConnected&&!root.hidden)typed.focus({preventScroll:true});});}
     if(c.type==='choice'){
       const opts=[...new Set([c.back,...c.choices])].sort((a,b)=>{const hash=t=>[...c.id+t].reduce((v,k)=>Math.imul(v^k.charCodeAt(0),16777619),2166136261);return hash(a)-hash(b);});
       for(const x of opts){const control=button(x,()=>{session.choice=x;reveal();},'fc-choice');control.disabled=session.revealed;if(session.revealed){if(x===c.back)control.classList.add('correct');else if(x===session.choice)control.classList.add('incorrect');}card.append(control);}
@@ -272,12 +282,12 @@ export function createFlashcards({repository=makeFlashcardRepository()}={}){
     else if(session.mode==='cram')m.append(button(b('Sonraki kart →','Next card →'),()=>grade('good'),'fc-button fc-primary fc-show'));
     else{const row=el('div',undefined,'fc-grades'),opt=state.decks.find(d=>d.id===c.deckId)?.options,now=Date.now();RATINGS.forEach((r,i)=>{const next=schedule(c,r,now,opt);const x=button('',()=>grade(r),'fc-grade '+r);add(x,el('small',formatInterval(next.due-now,tr())),el('strong',ratingLabel(r)),el('span',String(i+1)));row.append(x);});m.append(row);}
     const actions=add(el('div',undefined,'fc-study-actions'),button(c.flag?'★ '+b('İşaretli','Flagged'):'☆ '+b('İşaretle','Flag'),async()=>{await mutate(s=>{const x=s.cards.find(x=>x.id===c.id);if(x)x.flag=!x.flag;});render();}),button(b('Bugün gizle','Bury'),async()=>{await mutate(s=>{const x=s.cards.find(x=>x.id===c.id);if(x)x.buriedUntil=tomorrow();});session.ids.shift();session.total--;session.revealed=false;session.typed='';session.choice=null;session.hint=false;render();}));
-    if(lastReview)actions.append(button(b('↶ Geri al','↶ Undo'),undo));m.append(actions);
+    if(lastReview)actions.append(button(b('↶ Geri al','↶ Undo'),undo));m.append(actions);if(c.type!=='typed'||session.revealed)card.focus({preventScroll:true});
   }
-  function keydown(e){if(!dialog.open||screen!=='study'||!session||busy||e.altKey||e.metaKey||e.ctrlKey||e.target.closest('input,textarea,select,video,audio,a'))return;
+  function keydown(e){if(root.hidden||document.querySelector('dialog[open]')||screen!=='study'||!session||busy||e.altKey||e.metaKey||e.ctrlKey||e.target.closest('input,textarea,select,video,audio,a'))return;
     if((e.key===' '||e.key==='Enter')&&!session.revealed&&!e.target.closest('button:not(.fc-show)')){e.preventDefault();reveal();}
     else if(session.revealed&&session.mode==='due'&&/^[1-4]$/.test(e.key)){e.preventDefault();run(()=>grade(RATINGS[Number(e.key)-1]));}}
-  dialog.addEventListener('keydown',keydown);
+  root.addEventListener('keydown',keydown);
   function download(filename,text,type='application/json'){const u=URL.createObjectURL(new Blob([text],{type})),a=el('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);}
   function backup(){
     const m=frame();heading(m,b('Koleksiyon yedeği','Collection backup'),b('Kartlar, tekrar geçmişi ve yüklenen medya.','Cards, review history, and uploaded media.'));
@@ -306,8 +316,10 @@ export function createFlashcards({repository=makeFlashcardRepository()}={}){
       screen='browse';render();notify(rows.length+' '+b('satır içe aktarıldı.','rows imported.'));
     },'fc-button fc-primary'));m.append(panel);
   }
-  function render(){if(!dialog.open||disposed)return;clearStatus();switch(screen){case 'browse':browse();break;case 'detail':{const c=cardById(detailId);if(c)cardDetail(c);else browse();break;}case 'stats':stats();break;case 'study':study();break;case 'backup':backup();break;case 'import':importScreen();break;default:home();}}
-  const language=()=>{if(dialog.open&&!editorDirty&&!['cardEditor','deckEditor'].includes(screen))render();};
+  function render(){if(disposed||!loaded)return;if(root.hidden){needsRender=true;return;}needsRender=false;clearStatus();switch(screen){case 'browse':browse();break;case 'detail':{const c=cardById(detailId);if(c)cardDetail(c);else browse();break;}case 'stats':stats();break;case 'study':study();break;case 'backup':backup();break;case 'import':importScreen();break;default:home();}}
+  const language=()=>{if(!root.hidden&&loaded&&!editorDirty&&!['cardEditor','deckEditor'].includes(screen))render();};
   document.addEventListener('ikra-language',language);
-  return {dispose(){disposed=true;releaseURLs();document.removeEventListener('ikra-language',language);dialog.remove();tab.remove();void repository.close?.();}};
+  const unsubscribe=store.subscribe(sync);sync();
+  return {dispose(){disposed=true;unsubscribe();releaseURLs();document.removeEventListener('ikra-language',language);root.remove();tab.remove();document.body.classList.remove('flashcards-active');void repository.close?.();}};
 }
+

@@ -45,7 +45,7 @@ export function createTimerView({ store }) {
     document.body.classList.toggle("prayer-active", !!store.state.prayerView);
     document.body.classList.toggle(
       "focus-running",
-      store.state.mode === "focus" && !store.state.prayerHub && !store.state.memoView &&
+      store.state.mode === "focus" && !store.state.prayerHub && !store.state.memoView && !store.state.flashcardsView &&
         store.state.timer.running &&
         !store.state.prayerView,
     );
@@ -107,6 +107,9 @@ export function createTimerView({ store }) {
       $("#timerinfo").textContent = "";
       $$("[data-mode]").forEach((b) => b.classList.remove("active"));
     }
+    if(store.state.flashcardsView){
+      $$("[data-mode]").forEach(b=>b.classList.remove("active"));
+    }
     if(store.state.memoView){
       $("#overline").textContent=window.ikraLanguage() === "en" ? "A little, every day." : "Her gün, biraz.";
       $("#title").textContent=window.ikraLanguage() === "en" ? "Make it stay." : "Hafızanda yer aç.";
@@ -118,7 +121,7 @@ export function createTimerView({ store }) {
       $$("[data-mode]").forEach(b=>b.classList.remove("active"));
     }
     const showStyle = store.state.mode === "focus" && !store.state.clockView &&
-      !store.state.prayerView && !store.state.prayerHub && !store.state.memoView;
+      !store.state.prayerView && !store.state.prayerHub && !store.state.memoView && !store.state.flashcardsView;
     $("#focus-style").hidden = !showStyle;
     $$("[data-focus-style]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.focusStyle === store.state.focusStyle)));
     const hasSession = store.state.timer.running || !!store.state.pendingFocus?.length ||
@@ -130,3 +133,4 @@ export function createTimerView({ store }) {
   }
   return { render };
 }
+

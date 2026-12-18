@@ -57,6 +57,7 @@ export function migrateState(input, now = Date.now()) {
   state.prayerView = false;
   state.prayerHub = false;
   state.memoView = false;
+  state.flashcardsView = false;
   state.memos = normalizeMemos(state.memos);
   state.books = normalizeBooks(state.books);
   state.tools = normalizeTools(state.tools);
@@ -127,3 +128,4 @@ export function createStore({ storage, now = Date.now, onError = () => {} }) {
     },
   });
 }
+

@@ -60,7 +60,7 @@ export function bootstrap(options) {
   dockCustomizer=createDockCustomizer({store:app.store,dock:document.querySelector('.dock')});
   prayerHub=createLibrary(app);
   memo=createMemo(app);
-  flashcards=createFlashcards();
+  flashcards=createFlashcards(app);
   miniPlayer=createMiniPlayer(app);
   timerControls=createTimerControls(app);
   tools=createTools(app);
@@ -70,4 +70,5 @@ export function bootstrap(options) {
 
   return app;
 }
+
 

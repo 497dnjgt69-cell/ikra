@@ -15,18 +15,19 @@ body:not(.prayer-active) .controls #start{min-width:132px!important;min-height:4
 .controls #timer-more-actions svg{flex:none}
 body:not(.prayer-active) .hero .controls #finish-stopwatch{flex:none;width:auto;max-width:none;min-height:40px;height:auto;padding:8px 12px!important;margin:0;border:0;background:transparent;box-shadow:none;color:var(--muted);font-size:12px;font-weight:400;border-radius:10px}
 body:not(.prayer-active) .hero .controls #finish-stopwatch:hover{color:var(--fg);background:var(--tint);transform:none}
-body:not(.prayer-active):not(.memo-active):not(.prayer-hub-active) .hero > #timerinfo{width:fit-content;max-width:calc(100% - 32px);margin:0 auto 16px;padding:5px 11px;border-radius:20px;background:var(--tint);border:1px solid var(--line);font-size:10px;line-height:1.5;letter-spacing:.08em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:0}
+body:not(.prayer-active):not(.memo-active):not(.flashcards-active):not(.prayer-hub-active) .hero > #timerinfo{width:fit-content;max-width:calc(100% - 32px);margin:0 auto 16px;padding:5px 11px;border-radius:20px;background:var(--tint);border:1px solid var(--line);font-size:10px;line-height:1.5;letter-spacing:.08em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:0}
 body:not(.prayer-active) .hero > #timerinfo:empty{visibility:hidden!important;padding-block:0;border:0;margin-bottom:10px}
 #timer-more-toggle:focus-visible,.controls #timer-more-actions .button:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
 @media(min-width:1101px){
- body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .hero{grid-template-rows:minmax(210px,1fr) auto minmax(170px,1fr)}
- body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .hero > #timerinfo{grid-area:1 / 1;align-self:end;justify-self:center;margin:0 0 14px}
- body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .hero > #title{margin-bottom:64px}
- body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .hero > #overline{margin-bottom:106px}
- body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .hero > #focus-style{margin-bottom:58px}
- body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .hero:has(#focus-style:not([hidden])) > #title{margin-bottom:126px}
- body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .hero:has(#focus-style:not([hidden])) > #overline{margin-bottom:168px}
- body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .hero > .controls{margin-top:28px}
+ body:not(.memo-active):not(.flashcards-active):not(.prayer-hub-active):not(.prayer-active) .hero{grid-template-rows:minmax(210px,1fr) auto minmax(170px,1fr)}
+ body:not(.memo-active):not(.flashcards-active):not(.prayer-hub-active):not(.prayer-active) .hero > #timerinfo{grid-area:1 / 1;align-self:end;justify-self:center;margin:0 0 14px}
+ body:not(.memo-active):not(.flashcards-active):not(.prayer-hub-active):not(.prayer-active) .hero > #title{margin-bottom:64px}
+ body:not(.memo-active):not(.flashcards-active):not(.prayer-hub-active):not(.prayer-active) .hero > #overline{margin-bottom:106px}
+ body:not(.memo-active):not(.flashcards-active):not(.prayer-hub-active):not(.prayer-active) .hero > #focus-style{margin-bottom:58px}
+ body:not(.memo-active):not(.flashcards-active):not(.prayer-hub-active):not(.prayer-active) .hero:has(#focus-style:not([hidden])) > #title{margin-bottom:126px}
+ body:not(.memo-active):not(.flashcards-active):not(.prayer-hub-active):not(.prayer-active) .hero:has(#focus-style:not([hidden])) > #overline{margin-bottom:168px}
+ body:not(.memo-active):not(.flashcards-active):not(.prayer-hub-active):not(.prayer-active) .hero > .controls{margin-top:28px}
 }
 @media(max-width:690px){body:not(.prayer-active) .hero > .controls{margin-top:22px;gap:4px}#timer-more{left:calc(100% + 6px)}}
 @media(prefers-reduced-motion:reduce){#timer-more-toggle{transition:none}}
+

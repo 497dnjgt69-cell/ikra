@@ -65,7 +65,8 @@ export function createMemo({store}) {
   form.onsubmit=e=>{e.preventDefault();if(!title.value.trim()||!splitLines(text.value).length)return;safe(()=>{const changed=!m||m.text!==text.value;const item={id:m?.id||crypto.randomUUID(),title:title.value.trim(),kind:kind.value,text:text.value,level:changed?0:m.level,due:changed?0:m.due,reviews:changed?0:m.reviews,memorized:changed?false:!!m.memorized};save(ms=>{const i=ms.findIndex(x=>x.id===item.id);if(i<0)ms.push(item);else ms[i]=item;});library();});};root.append(form);title.focus();
  }
  function sync(){const open=!!store.state.memoView,opening=open&&root.hidden;root.hidden=!open;document.body.classList.toggle('memo-active',open);tab.classList.toggle('active',open);tab.setAttribute('aria-pressed',String(open));const sig=JSON.stringify(store.state.memos);if(open&&(last!==sig||!root.childElementCount||(opening&&screen==='library')))render();last=sig;}
- tab.onclick=()=>safe(()=>store.update(d=>{d.memoView=true;d.prayerHub=false;}));
+ tab.onclick=()=>safe(()=>store.update(d=>{d.memoView=true;d.prayerHub=false;d.flashcardsView=false;}));
  const unsub=store.subscribe(sync);const language=()=>render();document.addEventListener('ikra-language',language);sync();
  return {dispose(){unsub();document.removeEventListener('ikra-language',language);root.remove();tab.remove();document.body.classList.remove('memo-active');}};
 }
+

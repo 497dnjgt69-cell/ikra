@@ -44,8 +44,10 @@ export const fresh = () => ({
   prayerView: false,
   prayerHub: false,
   memoView: false,
+  flashcardsView: false,
   memos: [],
   books: [],
   tools: {noteHtml:"",todos:[],strokes:[]},
   prayerDuration: 10,
 });
+

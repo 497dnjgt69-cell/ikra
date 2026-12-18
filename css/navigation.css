@@ -25,34 +25,34 @@ body.memo-active #prayerelapsed {
   display: none !important;
 }
 @media (min-width: 1101px) {
-  body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .focusstage {
+  body:not(.memo-active):not(.flashcards-active):not(.prayer-hub-active):not(.prayer-active) .focusstage {
     min-height: calc(100dvh - 180px);
   }
-  body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .hero {
+  body:not(.memo-active):not(.flashcards-active):not(.prayer-hub-active):not(.prayer-active) .hero {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(170px, 1fr) auto minmax(170px, 1fr);
     min-height: calc(100dvh - 180px);
     padding: 0;
   }
-  body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .hero > :is(#overline, #title) {
+  body:not(.memo-active):not(.flashcards-active):not(.prayer-hub-active):not(.prayer-active) .hero > :is(#overline, #title) {
     grid-area: 1 / 1;
     align-self: end;
   }
-  body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) #overline { margin-bottom: 70px; }
-  body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) #title { margin-bottom: 28px; }
-  body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .hero > #bigclock {
+  body:not(.memo-active):not(.flashcards-active):not(.prayer-hub-active):not(.prayer-active) #overline { margin-bottom: 70px; }
+  body:not(.memo-active):not(.flashcards-active):not(.prayer-hub-active):not(.prayer-active) #title { margin-bottom: 28px; }
+  body:not(.memo-active):not(.flashcards-active):not(.prayer-hub-active):not(.prayer-active) .hero > #bigclock {
     grid-area: 2 / 1;
     margin: 0 auto !important;
   }
-  body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .hero > :is(#timerinfo, .controls, #quote) {
+  body:not(.memo-active):not(.flashcards-active):not(.prayer-hub-active):not(.prayer-active) .hero > :is(#timerinfo, .controls, #quote) {
     grid-area: 3 / 1;
     align-self: start;
     justify-self: center;
   }
-  body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) #timerinfo { margin-top: 28px; }
-  body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .hero > .controls { margin-top: 62px; }
-  body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) #quote { margin-top: 125px; }
+  body:not(.memo-active):not(.flashcards-active):not(.prayer-hub-active):not(.prayer-active) #timerinfo { margin-top: 28px; }
+  body:not(.memo-active):not(.flashcards-active):not(.prayer-hub-active):not(.prayer-active) .hero > .controls { margin-top: 62px; }
+  body:not(.memo-active):not(.flashcards-active):not(.prayer-hub-active):not(.prayer-active) #quote { margin-top: 125px; }
 }
 @media (max-width: 1100px) {
   .header > #modes {
@@ -85,9 +85,9 @@ body.memo-active #prayerelapsed {
 .widget-minimize:hover, .duration-stepper button:hover:not(:disabled) { background:var(--card); }
 #focus-style button:focus-visible, .widget-minimize:focus-visible, .duration-stepper :focus-visible { outline:2px solid var(--heat); outline-offset:2px; }
 @media (min-width:1101px) {
-  body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .hero > #focus-style { grid-area:1 / 1; align-self:end; justify-self:center; margin:0 0 20px; }
-  body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .hero:has(#focus-style:not([hidden])) > #title { margin-bottom:88px; }
-  body:not(.memo-active):not(.prayer-hub-active):not(.prayer-active) .hero:has(#focus-style:not([hidden])) > #overline { margin-bottom:130px; }
+  body:not(.memo-active):not(.flashcards-active):not(.prayer-hub-active):not(.prayer-active) .hero > #focus-style { grid-area:1 / 1; align-self:end; justify-self:center; margin:0 0 20px; }
+  body:not(.memo-active):not(.flashcards-active):not(.prayer-hub-active):not(.prayer-active) .hero:has(#focus-style:not([hidden])) > #title { margin-bottom:88px; }
+  body:not(.memo-active):not(.flashcards-active):not(.prayer-hub-active):not(.prayer-active) .hero:has(#focus-style:not([hidden])) > #overline { margin-bottom:130px; }
 }
 @media (max-width:690px) { .mobile-widget-dialog .widget-heading { display:none; } }
 
@@ -103,3 +103,4 @@ body.memo-active #prayerelapsed {
 @media (prefers-reduced-motion:reduce) {
   body .app .dock .button:hover svg { transform:none; }
 }
+
