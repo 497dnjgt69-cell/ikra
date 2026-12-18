@@ -22,7 +22,7 @@ export function createTimerControls({store}) {
   function close(restore=false){more.open=false;toggle.setAttribute('aria-expanded','false');if(restore)toggle.focus({preventScroll:true});}
   function sync(){
     const d=store.state;
-    more.hidden=!!(d.clockView||d.prayerView||d.prayerHub||d.memoView);
+    more.hidden=!!(d.clockView||d.prayerView||d.prayerHub||d.memoView||d.flashcardsView);
     if(more.hidden)close();
     // The controller still owns action handlers and visibility (including stopwatch skip).
     for(const [id,label] of items) {
@@ -41,3 +41,4 @@ export function createTimerControls({store}) {
   sync();toggled();
   return {dispose(){document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',key);document.removeEventListener('focus-render',sync);document.removeEventListener('ikra-language',sync);actions.removeEventListener('click',action);more.removeEventListener('toggle',toggled);}};
 }
+

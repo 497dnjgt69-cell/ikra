@@ -10,7 +10,7 @@ export function createPrayerTimer({store,access,focus,now=Date.now}) {
     resume(){if(store.state.prayerTimer)store.update(d=>{d.prayerTimer.paused=false;d.prayerTimer.immersed=true;});},
     exitFocus(){if(store.state.prayerTimer)store.update(d=>{d.prayerTimer.paused=true;d.prayerTimer.immersed=false;});},
     leave,
-    enter(){access.require(FEATURES.PRAYER);focus.pause();store.update(d=>{d.prayerView=true;});},
+    enter(){access.require(FEATURES.PRAYER);focus.pause();store.update(d=>{d.prayerView=true;d.flashcardsView=false;});},
     begin(name){
       access.require(FEATURES.PRAYER);
       if(!store.state.prayerView||store.state.prayerTimer||!prayerNames.includes(name))return;
@@ -25,3 +25,4 @@ export function createPrayerTimer({store,access,focus,now=Date.now}) {
     select(){},reset(){leave();},setDuration(){return false;}
   });
 }
+

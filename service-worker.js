@@ -1,4 +1,4 @@
-const CACHE = "ikra-v1.24.0";
+const CACHE = "ikra-v1.24.1";
 
 const CORE = [
   "./",
@@ -206,4 +206,5 @@ self.addEventListener('notificationclick',event=>{
     else await self.clients.openWindow(url.href);
   }));
 });
+
 

@@ -95,11 +95,12 @@ export function createFocusTimer({
       store.update((d) => {
         d.prayerHub = false;
         d.memoView = false;
+        d.flashcardsView = false;
         if (mode === "clock") {
           d.clockView = true;
           return;
         }
-        const returning = (d.clockView || store.state.prayerHub || store.state.memoView) && d.mode === mode;
+        const returning = (d.clockView || store.state.prayerHub || store.state.memoView || store.state.flashcardsView) && d.mode === mode;
         d.clockView = false;
         if (returning) return;
         creditFocus(d, now());
@@ -146,3 +147,4 @@ export function createFocusTimer({
     },
   });
 }
+

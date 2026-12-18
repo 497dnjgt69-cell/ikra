@@ -5,6 +5,7 @@ import { fmt } from "../shared/format.js";
 export function createClockView({ store }) {
   let clockPrev = "";
   function renderClock() {
+    if(store.state.flashcardsView){document.title="IKRA · Flashcards";return;}
     if(store.state.memoView){document.title="IKRA · Memo";return;}
     if(store.state.prayerHub){document.title="IKRA · "+(window.ikraLanguage()==='en'?'Library':'Kitaplık');return;}
     if(store.state.prayerView){document.title='Namaz · IKRA';$('#prayerelapsed').textContent='';return;}
@@ -68,3 +69,4 @@ export function createClockView({ store }) {
   }
   return { render: renderClock };
 }
+

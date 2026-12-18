@@ -2,7 +2,7 @@ import { handleAction } from "../shared/actions.js";
 import { $, $$ } from "../shared/dom.js";
 
 export function bindTimer({ store, focus }) {
-  $("#prayerstart").onclick = handleAction(() => store.update(d => { d.memoView = false; d.prayerHub = true; }));
+  $("#prayerstart").onclick = handleAction(() => store.update(d => { d.memoView = false; d.flashcardsView = false; d.prayerHub = true; }));
   $("#start").onclick = handleAction(() => {
     try {
       focus.start();
@@ -38,9 +38,9 @@ export function bindTimer({ store, focus }) {
     breaks.inert = !open;
     breaks.setAttribute("aria-hidden", String(!open));
   }
-  showBreaks(!store.state.clockView && !store.state.prayerView && !store.state.prayerHub && !store.state.memoView);
+  showBreaks(!store.state.clockView && !store.state.prayerView && !store.state.prayerHub && !store.state.memoView && !store.state.flashcardsView);
   document.addEventListener("focus-render", () => {
-    showBreaks(!store.state.clockView && !store.state.prayerView && !store.state.prayerHub && !store.state.memoView);
+    showBreaks(!store.state.clockView && !store.state.prayerView && !store.state.prayerHub && !store.state.memoView && !store.state.flashcardsView);
   });
   $$("[data-mode]").forEach(
     (b) =>
@@ -50,3 +50,4 @@ export function bindTimer({ store, focus }) {
   );
   return {};
 }
+
