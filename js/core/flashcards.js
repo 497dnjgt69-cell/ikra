@@ -1,8 +1,8 @@
 // IKRA Memory: pure card, hierarchy, scheduling and import rules.
 export const MINUTE = 60_000, DAY = 86_400_000;
 export const RATINGS = ['again','hard','good','easy'];
-export const TYPES = ['basic','reverse','cloze','typed','choice','occlusion'];
-export const DEFAULT_OPTIONS = {newLimit:20, reviewLimit:200, easyDays:4};
+export const TYPES = ['basic','reverse','cloze','typed','choice','occlusion','anatomy','histology','clinical','mechanism'];
+export const DEFAULT_OPTIONS = {newLimit:20, reviewLimit:200, easyDays:4, retention:90, maxInterval:36500, againMinutes:1, hardMinutes:6, goodMinutes:10};
 export const uid = () => globalThis.crypto.randomUUID();
 const clamp = (n,min,max) => Math.min(max,Math.max(min,n));
 const num = (x, fallback, min=0, max=Number.MAX_SAFE_INTEGER) => Number.isFinite(Number(x)) ? clamp(Number(x),min,max) : fallback;
@@ -10,7 +10,7 @@ const str = (x,n=50000) => typeof x==='string' ? x.slice(0,n) : '';
 export const dateKey = (time=Date.now()) => { const d=new Date(time); return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'); };
 export function tomorrow(now=Date.now()){const d=new Date(now);d.setDate(d.getDate()+1);d.setHours(0,0,0,0);return +d;}
 export const newCollection = () => ({version:1,decks:[],cards:[],history:[]});
-export function deckOptions(x={}) {return {newLimit:Math.round(num(x.newLimit,20,0,9999)),reviewLimit:Math.round(num(x.reviewLimit,200,0,99999)),easyDays:Math.round(num(x.easyDays,4,2,30))};}
+export function deckOptions(x={}) {return {newLimit:Math.round(num(x.newLimit,20,0,9999)),reviewLimit:Math.round(num(x.reviewLimit,200,0,99999)),easyDays:Math.round(num(x.easyDays,4,2,30)),retention:Math.round(num(x.retention,90,75,97)),maxInterval:Math.round(num(x.maxInterval,36500,1,36500)),againMinutes:Math.round(num(x.againMinutes,1,1,1440)),hardMinutes:Math.round(num(x.hardMinutes,6,1,1440)),goodMinutes:Math.round(num(x.goodMinutes,10,1,1440))};}
 export function makeDeck(name,parentId=null,options={}) {
   name=str(name,120).trim(); if(!name)throw Error('Deck name is required');
   return {id:uid(),name,parentId,options:deckOptions(options),created:Date.now()};
@@ -52,7 +52,8 @@ export function cardVariants(values,now=Date.now()){
     return ids.map(clozeIndex=>makeCard({...base,clozeIndex},now));
   }
   if(values.type==='reverse')return [makeCard({...base,reverse:false},now),makeCard({...base,reverse:true},now)];
-  if(values.type==='occlusion'){
+  if(['anatomy','histology'].includes(values.type)){if(!values.media?.some(m=>m.kind==='image'&&m.side==='front'))throw Error('Visual card requires a front image');if(values.masks?.some(m=>!m.label?.trim()))throw Error('Each mask needs a label');}
+  if(values.type==='occlusion'||(['anatomy','histology'].includes(values.type)&&values.masks?.length)){
     if(!values.masks?.length||!values.media?.some(m=>m.kind==='image'&&m.side==='front'))throw Error('Image occlusion requires an image and masks');
     return values.masks.map((_,maskIndex)=>makeCard({...base,maskIndex},now));
   }
@@ -62,7 +63,12 @@ export function question(card,reveal=false){
   if(card.type==='cloze')return clozeText(card.front,card.clozeIndex,reveal);
   return card.reverse?card.back:card.front;
 }
-export const answer = card => card.type==='cloze' ? clozeText(card.front,card.clozeIndex,true) : card.reverse?card.front:card.back;
+export const answer = card => {
+ if(card.type==='cloze')return clozeText(card.front,card.clozeIndex,true);
+ if(['anatomy','histology'].includes(card.type)&&Number.isInteger(card.maskIndex)&&card.masks?.[card.maskIndex]?.label)return card.masks[card.maskIndex].label;
+ if(card.type==='mechanism'&&!card.back?.trim())return (card.steps||[]).join(' → ');
+ return card.reverse?card.front:card.back;
+};
 export function normalizeAnswer(text){return String(text).normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase();}
 export function schedule(card,rating,now=Date.now(),options=DEFAULT_OPTIONS){
   if(!RATINGS.includes(rating))throw Error('Unknown review rating');
@@ -70,25 +76,28 @@ export function schedule(card,rating,now=Date.now(),options=DEFAULT_OPTIONS){
   const stage=card.stage||'new', interval=Math.max(1,card.interval||1);
   let ease=num(card.ease,2.5,1.3,3.5);
   if(stage==='new'||stage==='learning'||stage==='relearning'){
-    if(rating==='again'){delay=MINUTE;c.stage=stage==='relearning'?'relearning':'learning';c.step=0;}
-    else if(rating==='hard'){delay=6*MINUTE;c.stage=stage==='relearning'?'relearning':'learning';}
-    else if(rating==='good'&&(stage==='new'||!card.step)){delay=10*MINUTE;c.stage=stage==='relearning'?'relearning':'learning';c.step=1;}
+    if(rating==='again'){delay=opt.againMinutes*MINUTE;c.stage=stage==='relearning'?'relearning':'learning';c.step=0;}
+    else if(rating==='hard'){delay=opt.hardMinutes*MINUTE;c.stage=stage==='relearning'?'relearning':'learning';}
+    else if(rating==='good'&&(stage==='new'||!card.step)){delay=opt.goodMinutes*MINUTE;c.stage=stage==='relearning'?'relearning':'learning';c.step=1;}
     else {c.stage='review';c.step=0;c.interval=rating==='easy'?Math.max(opt.easyDays,stage==='relearning'?Math.round(interval*1.3):1):stage==='relearning'?Math.max(1,Math.round(interval*.5)):1;delay=c.interval*DAY;}
   }else{
     const elapsed=Math.max(interval,(now-(card.lastReview||now))/DAY);
-    if(rating==='again'){c.lapses=(card.lapses||0)+1;c.stage='relearning';c.step=0;ease-=.2;delay=MINUTE;}
+    if(rating==='again'){c.lapses=(card.lapses||0)+1;c.stage='relearning';c.step=0;ease-=.2;delay=opt.againMinutes*MINUTE;}
     else {
       c.stage='review';c.step=0;
       if(rating==='hard')ease-=.15;
       if(rating==='easy')ease+=.15;
-      const base=interval+(elapsed-interval)*.3;
+      // Adjust interval growth for the learner's chosen retention target. Default 90% preserves prior behavior.
+      const factor=Math.log(opt.retention/100)/Math.log(.9);
+      const base=(interval+(elapsed-interval)*.3)*factor;
       const hard=Math.max(interval+1,Math.round(base*1.2));
       const good=Math.max(hard+1,Math.round(base*Math.max(1.3,card.ease||2.5)));
       const easy=Math.max(good+1,Math.round(base*Math.max(1.6,ease)*1.3));
-      c.interval=clamp(rating==='hard'?hard:rating==='good'?good:easy,1,36500);
+      c.interval=clamp(rating==='hard'?hard:rating==='good'?good:easy,1,opt.maxInterval);
       delay=c.interval*DAY;
     }
   }
+  if(c.stage==='review'&&c.interval>opt.maxInterval){c.interval=opt.maxInterval;delay=c.interval*DAY;}
   c.ease=clamp(ease,1.3,3.5);c.reps=(card.reps||0)+1;c.lastReview=now;c.due=now+delay;c.updated=now;
   return c;
 }
@@ -154,7 +163,7 @@ export function forecast(collection,deckId=null,now=Date.now(),days=7){
   for(let i=0;i<days;i++){const d=new Date(now);d.setDate(d.getDate()+i);const key=dateKey(+d);
     out.push({key,count:collection.cards.filter(c=>ids.has(c.deckId)&&eligible(c,now)&&c.stage!=='new'&&(i===0?dateKey(c.due)<=key:dateKey(c.due)===key)).length});}return out;
 }
-export function safeMediaURL(value){try{const url=new URL(value);return url.protocol==='https:'?url.href:'';}catch{return '';}}
+export function safeMediaURL(value){try{const url=new URL(value);return url.protocol==='https:'&&!url.username&&!url.password?url.href:'';}catch{return '';}}
 export function parseDelimited(text,delimiter){
   const clean=String(text).replace(/^\uFEFF/,'');delimiter??=clean.split(/\r?\n/)[0].includes('\t')?'\t':',';
   if(![',','\t',';'].includes(delimiter))throw Error('Unsupported delimiter');
@@ -177,11 +186,19 @@ export function validateCollection(raw){
   for(const d of raw.decks)if(d.parentId!==null&&(!decks.has(d.parentId)||descendants(raw.decks,d.id).has(d.parentId)))throw Error('Invalid deck hierarchy');
   for(const c of raw.cards){
     if(!c||!validId(c.id)||cards.has(c.id)||!decks.has(c.deckId)||!TYPES.includes(c.type)||!['new','learning','relearning','review'].includes(c.stage)||!Number.isFinite(c.due)||typeof c.front!=='string'||typeof c.back!=='string'||c.front.length>50000||c.back.length>50000||!Array.isArray(c.tags)||!c.tags.every(x=>typeof x==='string')||!Array.isArray(c.media)||!Array.isArray(c.masks)||!Array.isArray(c.choices))throw Error('Invalid card');
-    if(c.media.some(m=>!m||!['image','audio','video','link'].includes(m.kind)||!['front','back'].includes(m.side)||(!m.id&&!safeMediaURL(m.url))||(m.id&&!validId(m.id))))throw Error('Invalid card media');
+    if(c.media.some(m=>!m||!['image','audio','video','link','pdf'].includes(m.kind)||!['front','back'].includes(m.side)||(!m.id&&!safeMediaURL(m.url))||(m.id&&!validId(m.id))))throw Error('Invalid card media');
     if(c.masks.some(m=>!m||!['x','y','w','h'].every(k=>Number.isFinite(m[k])&&m[k]>=0&&m[k]<=1)||m.x+m.w>1.001||m.y+m.h>1.001))throw Error('Invalid mask');
+    if(c.steps!==undefined&&(!Array.isArray(c.steps)||c.steps.length>100||c.steps.some(x=>typeof x!=='string'||x.length>5000)))throw Error('Invalid study steps');
+    if(c.links!==undefined&&(!Array.isArray(c.links)||c.links.length>100||!c.links.every(validId)))throw Error('Invalid card links');
+    if(c.sources!==undefined&&(!Array.isArray(c.sources)||c.sources.length>2||c.sources.some(x=>!x||!['memo','book'].includes(x.kind)||!validId(x.id)||typeof x.title!=='string'||x.title.length>200)))throw Error('Invalid card sources');
+    if(c.masks.some(m=>m.label!==undefined&&(typeof m.label!=='string'||m.label.length>1000)))throw Error('Invalid image label');
+    if(c.media.some(m=>m.page!==undefined&&(!Number.isInteger(m.page)||m.page<1||m.page>100000)))throw Error('Invalid PDF page');
     cards.add(c.id);
   }
   for(const c of raw.cards)if(c.parentId&&!cards.has(c.parentId))throw Error('Invalid card branch');
   for(const h of raw.history)if(!h||!validId(h.id)||!RATINGS.includes(h.rating)||!Number.isFinite(h.at)||!validId(h.cardId)||!validId(h.deckId))throw Error('Invalid review history');
+  if(raw.examMisses!==undefined&&(!Array.isArray(raw.examMisses)||raw.examMisses.length>100000||!raw.examMisses.every(validId)))throw Error('Invalid exam mistakes');
+  if(raw.exams!==undefined&&(!Array.isArray(raw.exams)||raw.exams.length>100||raw.exams.some(e=>!e||!validId(e.id)||!Number.isFinite(e.at)||!Array.isArray(e.results)||e.results.length>100||e.results.some(r=>!r||!validId(r.cardId)||typeof r.correct!=='boolean')||e.total!==e.results.length||e.correct!==e.results.filter(r=>r.correct).length)))throw Error('Invalid exam results');
+  if(raw.plans!==undefined&&(!Array.isArray(raw.plans)||raw.plans.length>5001||raw.plans.some(p=>!p||!(p.deckId===null||validId(p.deckId))||typeof p.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(p.date)||!Array.isArray(p.covered)||p.covered.length>100000||!p.covered.every(validId))))throw Error('Invalid exam plan');
   return structuredClone(raw);
 }

@@ -201,3 +201,5 @@ body[data-theme="academic"] .fc-grade.easy {background:#c8d2db}
 @media(prefers-reduced-motion:reduce) {
   body[data-theme="academic"] .fc-grade {transition:none}
 }
+body[data-theme="academic"] .fc-study-card .fc-image-viewport.zoomed img {max-height:none;max-width:none}
+body[data-theme="academic"] :is(.fc-mode-tile,.fc-network-node) {box-shadow:var(--folio-shadow)}
