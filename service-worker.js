@@ -1,4 +1,4 @@
-const CACHE = "ikra-v1.24.1";
+const CACHE = "ikra-v1.25.0";
 
 const CORE = [
   "./",
@@ -9,6 +9,9 @@ const CORE = [
   "./ikra-icon-v2-192.png",
   "./ikra-icon-v2-512.png",
   "./ikra-icon-v2-maskable-512.png",
+  "./assets/fonts/caveat-regular.woff",
+  "./assets/fonts/cormorant-bold.woff",
+  "./css/academic.css",
   "./css/ambient.css",
   "./css/base.css",
   "./css/flashcards.css",

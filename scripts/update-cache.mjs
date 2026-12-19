@@ -20,6 +20,10 @@ const assets = [
   "./ikra-icon-v2-192.png",
   "./ikra-icon-v2-512.png",
   "./ikra-icon-v2-maskable-512.png",
+  ...(await files("assets/fonts"))
+    .filter((f) => f.endsWith(".woff"))
+    .sort()
+    .map((f) => "./" + f),
   ...(await files("css"))
     .filter((f) => f.endsWith(".css"))
     .sort()
@@ -38,3 +42,4 @@ await writeFile(
   ),
 );
 console.log(`Updated offline cache: ${assets.length} assets`);
+

@@ -41,7 +41,7 @@ export function createAudio(getSettings) {
       let now=context.currentTime;
       if(kind==='tap'&&now-lastTap<.08)return;
       if(kind==='tap')lastTap=now;
-      const theme=soundThemes.includes(d.theme)?d.theme:'light', key=theme+':'+kind;
+      const theme=d.theme==='academic'?'neumorphism':soundThemes.includes(d.theme)?d.theme:'light', key=theme+':'+kind;
       if(!buffers.has(key)) {
         if(!pending.has(key)) {
           const ctx=context;
@@ -94,3 +94,4 @@ export function createAudio(getSettings) {
   };
   return playSound;
 }
+

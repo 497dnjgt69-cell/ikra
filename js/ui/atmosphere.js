@@ -21,7 +21,7 @@ export function solarAtmosphere(state,now=new Date()){
 }
 export function ambientColor(color,theme){
  // Keep the selected theme's contrast: pastel skies for light themes, deep skies for dark.
- return theme==='dark'?color:mix(color,theme==='nature'?[240,248,232]:[247,249,253],.85);
+ return theme==='dark'?color:mix(color,theme==='nature'?[240,248,232]:theme==='academic'?[243,235,219]:[247,249,253],.85);
 }
 export function createAtmosphere({store,times}){
  const select=document.querySelector('#clock-face');
@@ -69,3 +69,4 @@ export function createAtmosphere({store,times}){
  document.addEventListener('visibilitychange',sync);document.addEventListener('ikra-language',sync);sync();
  return {dispose(){section.remove();button.remove();button.removeEventListener('click',toggle);status.remove();document.removeEventListener('ikra-language',sync);document.body.classList.remove('atmosphere-ready','ambient-active');document.body.style.removeProperty('--atmosphere-color');unsubscribe();clearInterval(interval);select.removeEventListener('change',change);document.removeEventListener('visibilitychange',sync);}};
 }
+
