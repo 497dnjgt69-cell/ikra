@@ -1,4 +1,4 @@
-const CACHE = "ikra-v1.25.0";
+const CACHE = "ikra-v1.26.0";
 
 const CORE = [
   "./",
@@ -53,6 +53,7 @@ const CORE = [
   "./js/core/books.js",
   "./js/core/default-state.js",
   "./js/core/dock.js",
+  "./js/core/flashcards-learning.js",
   "./js/core/flashcards.js",
   "./js/core/focus-streak.js",
   "./js/core/memo.js",

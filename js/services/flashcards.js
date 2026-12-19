@@ -42,6 +42,7 @@ export function makeFlashcardRepository(indexedDB=globalThis.indexedDB){
 export const MAX_MEDIA = 50*1024*1024;
 export function mediaKind(file){
   if(/^image\/(png|jpeg|gif|webp|avif)$/i.test(file.type))return 'image';
+  if(file.type==='application/pdf')return 'pdf';
   if(/^audio\//i.test(file.type))return 'audio';
   if(/^video\//i.test(file.type))return 'video';
   return null;
@@ -56,7 +57,7 @@ export async function parseBackup(raw){
   if(raw?.format!=='ikra-flashcards'||raw.version!==1||!Array.isArray(raw.media))throw Error('Not an IKRA flashcard backup');
   const state=validateCollection(raw.collection),media=[],seen=new Set();
   for(const entry of raw.media){
-    if(typeof entry.id!=='string'||entry.id.length>120||seen.has(entry.id)||typeof entry.data!=='string'||!/^data:(image\/(png|jpeg|gif|webp|avif)|audio\/[\w.+-]+|video\/[\w.+-]+);base64,/i.test(entry.data)||entry.data.length>MAX_MEDIA*1.4)throw Error('Invalid media');
+    if(typeof entry.id!=='string'||entry.id.length>120||seen.has(entry.id)||typeof entry.data!=='string'||!/^data:(image\/(png|jpeg|gif|webp|avif)|application\/pdf|audio\/[\w.+-]+|video\/[\w.+-]+);base64,/i.test(entry.data)||entry.data.length>MAX_MEDIA*1.4)throw Error('Invalid media');
     const blob=await (await fetch(entry.data)).blob();if(!mediaKind(blob)||blob.size>MAX_MEDIA)throw Error('Unsupported media');
     seen.add(entry.id);media.push({id:entry.id,blob});
   }
