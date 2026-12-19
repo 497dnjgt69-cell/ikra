@@ -5,3 +5,6 @@
 progress[hidden] { display:none; }
 
 .mini-finish { width:100%; margin-top:8px; }
+
+
+body[data-theme=academic]{--bg:#e9e0d1;--fg:#332b22;--muted:#665a4c;--surface:#faf5e9;--accent:#536340}

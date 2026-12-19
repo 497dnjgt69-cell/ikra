@@ -10,9 +10,9 @@
     <script>
       document.documentElement.classList.add('ikra-booting');
       try { const state=JSON.parse(localStorage.getItem('mahir-focus-v1')||'{}');
-        const theme=['dark','nature','neumorphism'].includes(state.theme)?state.theme:'neumorphism';
+        const theme=['dark','nature','neumorphism','academic'].includes(state.theme)?state.theme:'neumorphism';
         document.documentElement.dataset.bootTheme=theme;
-        document.documentElement.style.backgroundColor=({light:'#f5f5f7',dark:'#111214',nature:'#e8eee6',neumorphism:'#e5e9ef',dynamic:'#172337'})[theme];
+        document.documentElement.style.backgroundColor=({light:'#f5f5f7',dark:'#111214',nature:'#e8eee6',neumorphism:'#e5e9ef',dynamic:'#172337',academic:'#e9e0d1'})[theme];
       } catch (_) { document.documentElement.dataset.bootTheme='neumorphism'; document.documentElement.style.backgroundColor='#e5e9ef'; }
       window.ikraBootGuard=setTimeout(function(){
         if(document.documentElement.classList.contains('ikra-booting')){
@@ -33,6 +33,7 @@
       html[data-boot-theme="dark"] #ikra-loading { color:#eef4f0;background:#111214; }
       html[data-boot-theme="nature"] #ikra-loading { background:#e8eee6; }
       html[data-boot-theme="neumorphism"] #ikra-loading { background:#e5e9ef; }
+      html[data-boot-theme="academic"] #ikra-loading { background:#e9e0d1;color:#3f392d; }
       html.ikra-booting body > :not(#ikra-loading) { visibility:hidden!important; }
       @keyframes boot-pulse { 50% { opacity:.35; } }
       @media(prefers-reduced-motion:reduce) { #ikra-loading span { animation:none; } }
@@ -65,6 +66,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="./ikra-icon-v2-192.png" />
     <link rel="apple-touch-icon" href="./ikra-icon-v2-180.png" />
   <link rel="stylesheet" href="./css/visual-modes.css" />
+  <link rel="stylesheet" href="./css/academic.css" />
 </head>
   <body data-theme="neumorphism">
     <script>document.body.dataset.theme=document.documentElement.dataset.bootTheme||'neumorphism';</script>
@@ -98,6 +100,7 @@
             <option value="dark">Koyu</option>
             <option value="nature">Doğa</option>
             <option value="neumorphism">Aydınlık</option>
+            <option value="academic">Academic Folio</option>
           </select>
         </div>
       </header>

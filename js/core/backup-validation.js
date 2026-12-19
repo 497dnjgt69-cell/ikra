@@ -119,7 +119,7 @@ export function normalizeBackup(payload, { fresh, isDateKey, names }) {
     if (n !== undefined) clean.durations[mode] = n;
   }
   clean.ambientMode = raw.ambientMode === true || raw.theme === "dynamic";
-  clean.theme = ["dark", "nature", "neumorphism"].includes(raw.theme)
+  clean.theme = ["dark", "nature", "neumorphism", "academic"].includes(raw.theme)
     ? raw.theme : raw.theme === "dynamic" ? "dark" : "neumorphism";
   clean.mode = ["focus", "break", "long", "clock"].includes(raw.mode)
     ? raw.mode
@@ -197,3 +197,4 @@ export function normalizeBackup(payload, { fresh, isDateKey, names }) {
     : "active";
   return clean;
 }
+

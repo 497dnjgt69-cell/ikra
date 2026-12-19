@@ -18,6 +18,7 @@ test('visual preferences survive backup and invalid faces fall back safely',()=>
  const backup=createBackup({store,access:{require(){}},focus:{settle(){}},prayer:{settle(){}}});
  const saved=backup.export();store.update(d=>{d.theme='dark';d.clockFace='flip';});backup.restore(saved);
  assert.equal(store.state.theme,'nature');assert.equal(store.state.ambientMode,true);assert.equal(createStore({storage}).state.clockFace,'crescent');
+ store.update(d=>{d.theme='academic';});const folio=backup.export();store.update(d=>{d.theme='dark';});backup.restore(folio);assert.equal(createStore({storage}).state.theme,'academic');
  assert.equal(migrateState({...store.state,clockFace:'invalid'}).clockFace,'flip');assert.equal(migrateState({...store.state,clockFace:'hourglass'}).clockFace,'flip');
 });
 test('timer faces switch immediately at same time, fill correctly, and retain stopwatch digits',()=>{
@@ -42,7 +43,7 @@ test('ambient toggle preserves each theme, restores background, announces once a
  const store=createStore({storage:{getItem(){},setItem(){}}});ui=createAtmosphere({store});assert.ok(document.querySelector('.ambient-settings #ambient-toggle'));
  document.querySelector('#ambient-toggle').click();assert.equal(store.state.theme,'neumorphism');assert.equal(notices,1);assert.match(document.body.style.getPropertyValue('--atmosphere-color'),/rgb/);
  store.update(d=>{d.subject='Test';});assert.equal(notices,1);
- for(const theme of ['nature','neumorphism','dark']){
+ for(const theme of ['nature','neumorphism','dark','academic']){
   store.update(d=>{d.theme=theme;});assert.equal(document.body.classList.contains('ambient-active'),true);
   document.querySelector('#ambient-toggle').click();assert.equal(store.state.theme,theme);assert.equal(document.body.classList.contains('ambient-active'),false);assert.equal(document.body.style.getPropertyValue('--atmosphere-color'),'');
   document.querySelector('#ambient-toggle').click();assert.equal(store.state.theme,theme);assert.equal(notices,1);assert.equal(document.body.classList.contains('atmosphere-ready'),true);
@@ -74,3 +75,4 @@ test('legacy dynamic preference becomes independent ambient switch with readable
  assert.equal(legacy.theme,'dark');assert.equal(legacy.ambientMode,true);
  for(const theme of ['nature','neumorphism'])for(const hour of [0,7,12,18,23])assert.ok(ambientColor(atmosphereColor(hour,7,18),theme).every(c=>c>195));
 });
+

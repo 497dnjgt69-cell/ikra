@@ -265,7 +265,12 @@ export function createFlashcards({store,repository=makeFlashcardRepository()}={}
     if(!c){const done=add(el('section',undefined,'fc-complete'),el('div','✓','fc-check'),el('h1',b('Tur tamamlandı','Round complete')),el('p',session.done+' '+b('kart çalışıldı.','cards studied.')),button(b('Destelere dön','Back to decks'),()=>navigate('home'),'fc-button fc-primary'));if(lastReview)done.append(button(b('Son cevabı geri al','Undo last review'),undo));m.append(done);return;}
     const progress=el('progress',undefined,'fc-progress');progress.max=Math.max(session.total,1);progress.value=session.done;progress.setAttribute('aria-label',b('Oturum ilerlemesi','Session progress'));
     const meta=add(el('div',undefined,'fc-session-meta'),el('span',deckPath(state.decks,c.deckId)+' · '+typeLabel(c.type)),el('span',session.done+' / '+session.total));m.append(meta,progress);
-    const card=el('section',undefined,'fc-study-card');card.tabIndex=-1;card.append(el('small',b('SORU','QUESTION'),'fc-card-label'),renderText(question(c,session.revealed)));
+    const layout=el('div',undefined,'fc-study-layout'),paper=el('div',undefined,'fc-study-paper');
+    const card=el('section',undefined,'fc-study-card');card.tabIndex=-1;
+    const changed=session.renderedCardId!==c.id;session.renderedCardId=c.id;
+    if(changed)card.classList.add('fc-card-enter');
+    const q=renderText(question(c,session.revealed));q.classList.add('fc-question');
+    card.append(el('small',b('Soru','Question'),'fc-card-label'),q);
     for(const media of c.media.filter(m=>m.side==='front'))mediaElement(media,card,c.type==='occlusion'&&media.kind==='image'?{masks:c.masks,target:c.maskIndex,revealed:session.revealed}:{});
     if(c.type==='typed'&&!session.revealed){const typed=input(session.typed);typed.placeholder=b('Cevabını yaz…','Type your answer…');typed.oninput=()=>session.typed=typed.value;typed.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();reveal();}};card.append(typed);queueMicrotask(()=>{if(typed.isConnected&&!root.hidden)typed.focus({preventScroll:true});});}
     if(c.type==='choice'){
@@ -273,16 +278,30 @@ export function createFlashcards({store,repository=makeFlashcardRepository()}={}
       for(const x of opts){const control=button(x,()=>{session.choice=x;reveal();},'fc-choice');control.disabled=session.revealed;if(session.revealed){if(x===c.back)control.classList.add('correct');else if(x===session.choice)control.classList.add('incorrect');}card.append(control);}
     }
     if(c.hint&&!session.revealed)card.append(session.hint?renderText(c.hint):button(b('İpucu göster','Show hint'),()=>{session.hint=true;render();}));
-    if(session.revealed){card.append(el('div',undefined,'fc-answer-divider'),el('small',b('CEVAP','ANSWER'),'fc-card-label'),renderText(answer(c)));
+    if(session.revealed){
+      const answerText=answer(c),response=renderText(answerText);response.classList.add('fc-answer');
+      if(answerText.length<=48&&!answerText.includes('\n')&&!/[{}<>*`]/.test(answerText))response.classList.add('fc-answer-short');
+      card.append(el('div',undefined,'fc-answer-divider'),el('small',b('Cevap','Answer'),'fc-card-label'),response);
       if(c.type==='cloze'&&c.back)card.append(renderText(c.back));if(c.extra)card.append(add(el('div',undefined,'fc-extra'),renderText(c.extra)));
       if(c.type==='typed')card.append(el('p',normalizeAnswer(session.typed)===normalizeAnswer(c.back)?b('✓ Cevap eşleşiyor','✓ Answer matches'):b('Yazdığın: ','You typed: ')+session.typed,'fc-muted'));
       for(const media of c.media.filter(m=>m.side==='back'))mediaElement(media,card);
-    }m.append(card);
-    if(!session.revealed)m.append(button(b('Cevabı göster · Space','Show answer · Space'),reveal,'fc-button fc-primary fc-show'));
-    else if(session.mode==='cram')m.append(button(b('Sonraki kart →','Next card →'),()=>grade('good'),'fc-button fc-primary fc-show'));
-    else{const row=el('div',undefined,'fc-grades'),opt=state.decks.find(d=>d.id===c.deckId)?.options,now=Date.now();RATINGS.forEach((r,i)=>{const next=schedule(c,r,now,opt);const x=button('',()=>grade(r),'fc-grade '+r);add(x,el('small',formatInterval(next.due-now,tr())),el('strong',ratingLabel(r)),el('span',String(i+1)));row.append(x);});m.append(row);}
+    }paper.append(card);
+    if(!session.revealed)paper.append(button(b('Cevabı göster · Space','Show answer · Space'),reveal,'fc-button fc-primary fc-show'));
+    else if(session.mode==='cram')paper.append(button(b('Sonraki kart →','Next card →'),()=>grade('good'),'fc-button fc-primary fc-show'));
+    else{const row=el('div',undefined,'fc-grades'),opt=state.decks.find(d=>d.id===c.deckId)?.options,now=Date.now();RATINGS.forEach((r,i)=>{const next=schedule(c,r,now,opt);const x=button('',()=>grade(r),'fc-grade '+r);add(x,el('small',formatInterval(next.due-now,tr())),el('strong',ratingLabel(r)),el('span',String(i+1)));row.append(x);});paper.append(row);}
     const actions=add(el('div',undefined,'fc-study-actions'),button(c.flag?'★ '+b('İşaretli','Flagged'):'☆ '+b('İşaretle','Flag'),async()=>{await mutate(s=>{const x=s.cards.find(x=>x.id===c.id);if(x)x.flag=!x.flag;});render();}),button(b('Bugün gizle','Bury'),async()=>{await mutate(s=>{const x=s.cards.find(x=>x.id===c.id);if(x)x.buriedUntil=tomorrow();});session.ids.shift();session.total--;session.revealed=false;session.typed='';session.choice=null;session.hint=false;render();}));
-    if(lastReview)actions.append(button(b('↶ Geri al','↶ Undo'),undo));m.append(actions);if(c.type!=='typed'||session.revealed)card.focus({preventScroll:true});
+    if(lastReview)actions.append(button(b('↶ Geri al','↶ Undo'),undo));paper.append(actions);
+    const aside=el('aside',undefined,'fc-study-aside'),details=el('details',undefined,'fc-session-details');
+    const currentSession=session;
+    details.open=currentSession.detailsOpen??(window.innerWidth>=900);
+    details.addEventListener('toggle',()=>{currentSession.detailsOpen=details.open;});
+    const keys=el('dl',undefined,'fc-key-list');
+    add(keys,el('dt','Space'),el('dd',b('Cevabı göster','Show answer')));
+    if(session.mode==='due')for(const [i,r] of RATINGS.entries())add(keys,el('dt',String(i+1)),el('dd',ratingLabel(r)));
+    add(details,el('summary',b('Klavye kısayolları','Keyboard shortcuts')),keys);
+    add(aside,el('h2',b('Oturum','Session')),el('p',deckPath(state.decks,c.deckId),'fc-aside-deck'),el('div',session.done+' / '+session.total,'fc-aside-count'),details);
+    add(layout,paper,aside);m.append(layout);
+    if(c.type!=='typed'||session.revealed)card.focus({preventScroll:true});
   }
   function keydown(e){if(root.hidden||document.querySelector('dialog[open]')||screen!=='study'||!session||busy||e.altKey||e.metaKey||e.ctrlKey||e.target.closest('input,textarea,select,video,audio,a'))return;
     if((e.key===' '||e.key==='Enter')&&!session.revealed&&!e.target.closest('button:not(.fc-show)')){e.preventDefault();reveal();}

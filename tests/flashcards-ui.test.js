@@ -29,7 +29,8 @@ test('flashcards UI creates a deck and card, reveals safe text, reviews and undo
   assert.equal(state.cards.length,1);
   focus.changeMode('focus');assert.equal(document.querySelector('#flashcards-hub').hidden,true);assert.equal(store.state.timer.endAt,end);await click('Cards');assert.equal(document.querySelector('#flashcards-hub').hidden,false);
   await click('Decks');await click('Start review →');assert.ok(document.querySelector('.fc-study-card').textContent.includes('What is a cell?'));
-  await click('Show answer · Space');assert.equal(document.querySelectorAll('.fc-study-card img').length,0);assert.ok(document.querySelector('.fc-study-card').textContent.includes('onerror'));
+  assert.ok(document.querySelector('.fc-question'));assert.ok(document.querySelector('.fc-study-aside .fc-key-list'));
+  await click('Show answer · Space');assert.ok(document.querySelector('.fc-answer'));assert.equal(document.querySelectorAll('.fc-study-card img').length,0);assert.ok(document.querySelector('.fc-study-card').textContent.includes('onerror'));
   document.querySelector('.fc-grade.easy').click();await new Promise(resolve=>setImmediate(resolve));
   assert.equal(state.history.length,1);assert.equal(state.cards[0].stage,'review');
   await click('Undo last review');assert.equal(state.history.length,0);assert.equal(state.cards[0].stage,'new');

@@ -1,0 +1,203 @@
+/* Academic Folio: warm paper + quietly translucent digital surfaces.
+   Local, OFL-licensed fonts; handwritten type is deliberately reserved for short accents. */
+@font-face {
+  font-family: "Folio Hand";
+  src: url("../assets/fonts/caveat-regular.woff") format("woff");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Folio Serif";
+  src: url("../assets/fonts/cormorant-bold.woff") format("woff");
+  font-weight: 700;
+  font-display: swap;
+}
+body[data-theme="academic"] {
+  color-scheme: light;
+  --bg:#e9e0d1;
+  --card:rgba(251,247,237,.78);
+  --fg:#332b22;
+  --muted:#695e50;
+  --line:#cfc3b0;
+  --accent:#536340;
+  --tint:#81705312;
+  --heat:#6b7954;
+  --folio-paper:#faf5e9;
+  --folio-shadow:0 8px 22px #56422b12, 0 2px 5px #56422b09;
+  --folio-serif:"Folio Serif",Georgia,"Times New Roman",serif;
+  --folio-hand:"Folio Hand","Segoe Print",cursive;
+  background-color:var(--bg);
+  background-image:radial-gradient(ellipse at 8% 0%,#faf2dc90,transparent 58%),
+    radial-gradient(ellipse at 95% 92%,#b8b7a34a,transparent 62%);
+}
+body[data-theme="academic"]::before {background:none}
+body[data-theme="academic"] :is(.brand,.hero h1,.dialog-top h2,.card h2,.memo-top h2,.fc-heading h1) {
+  font-family:var(--folio-serif);
+  font-weight:700;
+  letter-spacing:0;
+}
+body[data-theme="academic"] .brand {font-size:1.55rem}
+body[data-theme="academic"] :is(.card,.dock,.theme-picker,.seg,.prayer-peek,.dialog-shell) {
+  border:1px solid var(--line);
+  background:var(--card);
+  box-shadow:var(--folio-shadow),inset 0 1px 0 #fff9;
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+}
+body[data-theme="academic"] :is(.dialog-shell,.theme-options) {background:var(--folio-paper)}
+body[data-theme="academic"] .digit {
+  background:var(--folio-paper)!important;
+  border:1px solid var(--line)!important;
+  box-shadow:var(--folio-shadow)!important;
+  font-family:var(--folio-serif);
+  font-weight:700;
+}
+body[data-theme="academic"] .button {box-shadow:0 2px 5px #56422b0c,inset 0 1px 0 #fff8}
+body[data-theme="academic"] :is(.button.primary,.fc-primary) {background:var(--accent);color:#fffdf6;border-color:var(--accent)}
+body[data-theme="academic"] :is(.theme-choice[aria-pressed="true"],.seg button.active,.statistics-nav button[aria-pressed="true"],.stat-tabs button.active) {
+  background:#d8deca;
+  color:#3c4c2b;
+  box-shadow:0 1px 3px #56422b14;
+}
+body[data-theme="academic"] :is(button,input,textarea,select,summary,a):focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:3px;
+}
+/* A paper-like flashcard occupies the main workspace, not a second window. */
+.fc-study-layout,.fc-study-paper {display:contents}
+.fc-study-aside {display:none}
+body[data-theme="academic"].flashcards-active .focusstage > .hero {max-width:1200px}
+body[data-theme="academic"] #flashcards-hub {
+  --fc-accent:#536340;
+  --fc-on-accent:#fffdf6;
+  --fc-surface:var(--card);
+  --fc-border:var(--line);
+  max-width:1160px;
+}
+body[data-theme="academic"] #flashcards-hub .fc-main:not(.fc-study-main) {max-width:860px}
+body[data-theme="academic"] #flashcards-hub .fc-study-main {max-width:1160px}
+body[data-theme="academic"] .fc-shell {gap:16px}
+body[data-theme="academic"] :is(.fc-deck-card,.fc-panel,.fc-hero,.fc-study-aside) {
+  box-shadow:var(--folio-shadow),inset 0 1px 0 #fff9;
+  border-radius:15px;
+}
+body[data-theme="academic"] .fc-study-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(190px,240px);
+  align-items:start;
+  gap:20px;
+}
+body[data-theme="academic"] .fc-study-paper {display:flex;flex-direction:column;gap:12px;min-width:0}
+body[data-theme="academic"] .fc-study-card {
+  align-items:stretch;
+  text-align:start;
+  justify-content:flex-start;
+  gap:12px;
+  padding:clamp(22px,3vw,38px);
+  border:1px solid var(--line);
+  background:var(--folio-paper);
+  background-image:linear-gradient(140deg,#fff8,transparent 65%);
+  border-radius:16px;
+  box-shadow:var(--folio-shadow),inset 0 1px 0 #fff;
+}
+body[data-theme="academic"] .fc-card-label {
+  font-family:var(--folio-hand);
+  font-size:20px;
+  letter-spacing:0;
+  font-weight:400;
+  color:#71614e;
+  text-transform:none;
+}
+body[data-theme="academic"] .fc-rich {
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:clamp(18px,2vw,23px);
+  line-height:1.55;
+}
+body[data-theme="academic"] .fc-question {
+  font-family:var(--folio-serif);
+  font-size:clamp(26px,3.15vw,40px);
+  font-weight:700;
+  line-height:1.14;
+  color:#332b22;
+}
+body[data-theme="academic"] .fc-answer {color:#425331}
+body[data-theme="academic"] .fc-answer-short {
+  font-family:var(--folio-hand);
+  font-size:clamp(26px,3.25vw,38px);
+  line-height:1.18;
+}
+body[data-theme="academic"] .fc-extra .fc-rich {font-size:16px}
+body[data-theme="academic"] .fc-study-card .fc-media-slot {margin-block:4px 12px}
+body[data-theme="academic"] .fc-study-card .fc-media-slot :is(img,video) {
+  max-height:min(58vh,610px);
+  max-width:100%;
+  object-fit:contain;
+  border-radius:6px;
+}
+body[data-theme="academic"] :is(.fc-study-card input,.fc-study-card .fc-choice) {align-self:center}
+body[data-theme="academic"] .fc-answer-divider {margin:9px 0 0}
+body[data-theme="academic"] .fc-study-aside {
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  padding:20px 16px;
+  border:1px solid var(--line);
+  background:var(--card);
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+body[data-theme="academic"] #flashcards-hub .fc-study-aside h2 {
+  font:700 25px/1.1 var(--folio-serif);
+  letter-spacing:0;
+}
+.fc-aside-deck {font-size:13px;margin:0;color:var(--muted)}
+.fc-aside-count {font-size:23px;font-weight:600;font-variant-numeric:tabular-nums}
+.fc-session-details {border-top:1px solid var(--fc-border);padding-top:12px}
+.fc-session-details summary {cursor:pointer;font-size:13px;font-weight:600}
+.fc-key-list {display:grid;grid-template-columns:auto 1fr;gap:9px 10px;align-items:center;margin:14px 0 0;font-size:12px}
+.fc-key-list dt {justify-self:start;background:var(--folio-paper);border:1px solid var(--line);border-radius:5px;padding:2px 6px;font-family:inherit}
+.fc-key-list dd {margin:0;color:var(--muted)}
+body[data-theme="academic"] .fc-grades {
+  position:sticky;bottom:88px;z-index:4;
+  padding:6px;margin:-6px;
+  background:color-mix(in srgb,var(--bg) 85%,transparent);
+  border-radius:14px;
+}
+body[data-theme="academic"] .fc-grade {
+  min-height:69px;
+  border:1px solid #7b6d542e;
+  border-radius:10px;
+  color:#332b22;
+  box-shadow:0 3px 9px #56422b14,inset 0 1px 0 #fff7;
+  transition:filter .16s,transform .16s;
+}
+body[data-theme="academic"] .fc-grade small,
+body[data-theme="academic"] .fc-grade span {color:#514739}
+body[data-theme="academic"] .fc-grade.again {background:#e8c0b8}
+body[data-theme="academic"] .fc-grade.hard {background:#eddbb1}
+body[data-theme="academic"] .fc-grade.good {background:#ced5b6}
+body[data-theme="academic"] .fc-grade.easy {background:#c8d2db}
+@media(hover:hover) {
+  body[data-theme="academic"] .fc-grade:hover {filter:brightness(.96);transform:translateY(-1px)}
+}
+@media(max-width:860px) {
+  body[data-theme="academic"] .fc-study-layout {grid-template-columns:1fr;gap:14px}
+  body[data-theme="academic"] .fc-study-aside {padding:14px;gap:8px}
+}
+@media(max-width:600px) {
+  body[data-theme="academic"] .fc-study-card {padding:20px 16px}
+  body[data-theme="academic"] .fc-grade {min-height:62px}
+  body[data-theme="academic"] .fc-key-list {grid-template-columns:auto 1fr}
+  body[data-theme="academic"] .fc-study-card .fc-media-slot :is(img,video) {max-height:54vh}
+}
+@media(prefers-reduced-motion:no-preference) {
+  body[data-theme="academic"] .fc-card-enter {animation:folio-page .21s ease-out}
+  body[data-theme="academic"] .fc-answer {animation:folio-reveal .17s ease-out}
+  @keyframes folio-page {from{opacity:.45;transform:translateX(7px)}to{opacity:1;transform:none}}
+  @keyframes folio-reveal {from{opacity:0}to{opacity:1}}
+}
+@media(prefers-reduced-motion:reduce) {
+  body[data-theme="academic"] .fc-grade {transition:none}
+}
