@@ -1,4 +1,4 @@
-const CACHE = "ikra-v1.26.0";
+const CACHE = "ikra-v1.27.0-anatomy-preview";
 
 const CORE = [
   "./",
@@ -11,8 +11,34 @@ const CORE = [
   "./ikra-icon-v2-maskable-512.png",
   "./assets/fonts/caveat-regular.woff",
   "./assets/fonts/cormorant-bold.woff",
+  "./assets/anatomy/THREE-LICENSE.txt",
+  "./assets/anatomy/cardiovascular-00.bin",
+  "./assets/anatomy/digestive-00.bin",
+  "./assets/anatomy/endocrine-00.bin",
+  "./assets/anatomy/integumentary-00.bin",
+  "./assets/anatomy/integumentary-01.bin",
+  "./assets/anatomy/integumentary-02.bin",
+  "./assets/anatomy/integumentary-03.bin",
+  "./assets/anatomy/integumentary-04.bin",
+  "./assets/anatomy/integumentary-05.bin",
+  "./assets/anatomy/integumentary-06.bin",
+  "./assets/anatomy/integumentary-07.bin",
+  "./assets/anatomy/integumentary-08.bin",
+  "./assets/anatomy/lymphatic-00.bin",
+  "./assets/anatomy/manifest.json",
+  "./assets/anatomy/muscular-00.bin",
+  "./assets/anatomy/nervous-00.bin",
+  "./assets/anatomy/nervous-01.bin",
+  "./assets/anatomy/nervous-02.bin",
+  "./assets/anatomy/nervous-03.bin",
+  "./assets/anatomy/reproductive-00.bin",
+  "./assets/anatomy/respiratory-00.bin",
+  "./assets/anatomy/skeletal-00.bin",
+  "./assets/anatomy/skeletal-01.bin",
+  "./assets/anatomy/urinary-00.bin",
   "./css/academic.css",
   "./css/ambient.css",
+  "./css/anatomy.css",
   "./css/base.css",
   "./css/flashcards.css",
   "./css/glass.css",
@@ -46,6 +72,7 @@ const CORE = [
   "./js/controllers/statistics.js",
   "./js/controllers/timer.js",
   "./js/core/activity-insights.js",
+  "./js/core/anatomy.js",
   "./js/core/anki.js",
   "./js/core/application.js",
   "./js/core/backup-snapshot.js",
@@ -97,6 +124,8 @@ const CORE = [
   "./js/shared/dom.js",
   "./js/shared/format.js",
   "./js/ui/activity-insights.js",
+  "./js/ui/anatomy-viewer.js",
+  "./js/ui/anatomy.js",
   "./js/ui/animations.js",
   "./js/ui/anki-widget.js",
   "./js/ui/anki.js",
@@ -129,7 +158,8 @@ const CORE = [
   "./js/ui/tools-note.js",
   "./js/ui/tools.js",
   "./js/ui/tooltips.js",
-  "./js/ui/workspace.js"
+  "./js/ui/workspace.js",
+  "./js/vendor/three.module.js"
 ];
 
 self.addEventListener("install", (event) => {

@@ -58,6 +58,8 @@ export function migrateState(input, now = Date.now()) {
   state.prayerHub = false;
   state.memoView = false;
   state.flashcardsView = false;
+  state.anatomyView = false;
+  if(!state.anatomyProgress || typeof state.anatomyProgress!=="object" || Array.isArray(state.anatomyProgress))state.anatomyProgress={};
   state.memos = normalizeMemos(state.memos);
   state.books = normalizeBooks(state.books);
   state.tools = normalizeTools(state.tools);

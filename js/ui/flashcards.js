@@ -38,8 +38,8 @@ export function createFlashcards({store,repository=makeFlashcardRepository()}={}
   function leaveEditor(){if(editorDirty&&!window.confirm(b('Kaydedilmemiş değişikliklerden vazgeçilsin mi?','Discard unsaved changes?')))return false;editorDirty=false;return true;}
   function navigate(next){if(!leaveEditor())return;if(screen==='exam'&&next!=='examResult'&&exam&&!window.confirm(b('Tamamlanmamış sınavdan çıkılsın mı?','Leave the unfinished exam?')))return;screen=next;session=null;if(next!=='exam'&&next!=='examResult')exam=null;render();}
   function sync(){
-    const active=!!store.state.flashcardsView,opening=active&&root.hidden;
-    root.hidden=!active;document.body.classList.toggle('flashcards-active',active);
+    const active=!!store.state.flashcardsView&&!store.state.anatomyView,opening=active&&root.hidden;
+    root.hidden=!active;document.body.classList.toggle('flashcards-active',!!store.state.flashcardsView);
     tab.classList.toggle('active',active);tab.setAttribute('aria-pressed',String(active));
     if(!active){root.querySelectorAll('audio,video').forEach(node=>node.pause());return;}
     if(!opening)return;
@@ -50,7 +50,7 @@ export function createFlashcards({store,repository=makeFlashcardRepository()}={}
       if(disposed)return;state=data;loaded=true;if(deckId&&!currentDeck())deckId=null;render();
     }).catch(error=>{if(disposed)return;notify(b('Kartlar yüklenemedi. ','Could not load cards. ')+(error?.message||''),true);shell.replaceChildren(button(b('Tekrar dene','Try again'),()=>{root.hidden=true;sync();}));}).finally(()=>loading=null);
   }
-  tab.onclick=()=>run(()=>store.update(d=>{d.flashcardsView=true;d.memoView=false;d.prayerHub=false;}));
+  tab.onclick=()=>run(()=>store.update(d=>{d.flashcardsView=true;d.anatomyView=false;d.memoView=false;d.prayerHub=false;}));
   function header(){
     const row=el('header',undefined,'fc-header'),nav=el('nav',undefined,'fc-nav');
     nav.setAttribute('aria-label',b('Kart menüsü','Cards navigation'));
@@ -568,6 +568,6 @@ export function createFlashcards({store,repository=makeFlashcardRepository()}={}
   const language=()=>{if(!root.hidden&&loaded&&!editorDirty&&!['cardEditor','deckEditor'].includes(screen))render();};
   document.addEventListener('ikra-language',language);
   const unsubscribe=store.subscribe(sync);sync();
-  return {dispose(){disposed=true;unsubscribe();releaseURLs();document.removeEventListener('ikra-language',language);root.remove();tab.remove();document.body.classList.remove('flashcards-active');void repository.close?.();}};
+  return {async addAnatomyCard(name,blob){if(!blob)throw Error('Anatomy image unavailable');const id=uid();await mutate(s=>{let deck=s.decks.find(d=>d.name==='Anatomy Lab'&&!d.parentId);if(!deck){deck=makeDeck('Anatomy Lab');s.decks.push(deck);}if(s.cards.some(c=>c.deckId===deck.id&&c.back===name))return;s.cards.push(makeCard({deckId:deck.id,type:'anatomy',front:'Identify the highlighted anatomical structure.',back:name,extra:'BodyParts3D, © The Database Center for Life Science · CC BY 4.0',media:[{id,kind:'image',side:'front',name:'Anatomy model.png'}],tags:['anatomy']}));},[{id,blob}]);needsRender=true;},dispose(){disposed=true;unsubscribe();releaseURLs();document.removeEventListener('ikra-language',language);root.remove();tab.remove();document.body.classList.remove('flashcards-active');void repository.close?.();}};
 }
 

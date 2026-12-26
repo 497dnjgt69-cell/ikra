@@ -2,6 +2,7 @@ import {createAtmosphere} from "./ui/atmosphere.js";
 import {createTools} from "./ui/tools.js";
 import {createTimerControls} from "./ui/timer-controls.js";
 import {createMemo} from "./ui/memo.js";
+import {createAnatomy} from "./ui/anatomy.js";
 import {createFlashcards} from "./ui/flashcards.js";
 import {createLibrary} from "./ui/library.js";
 import {createMiniPlayer} from "./ui/mini-player.js";
@@ -35,11 +36,11 @@ export function bootstrap(options) {
   initAnimations(); // ui/animations
   const app = createApplication(options); // services and views
   const workspace = initWorkspace({store:app.store});
-  let dockCustomizer, miniPlayer, pushSettings, prayerHub, memo, flashcards, timerControls, tools, atmosphere;
+  let dockCustomizer, miniPlayer, pushSettings, prayerHub, memo, flashcards, anatomy, timerControls, tools, atmosphere;
   const ankiWidget=createAnkiWidget({store:app.store}); // ui/workspace
   const ambient = initAmbientSounds();
   const dispose = app.dispose;
-  app.dispose = () => { atmosphere?.dispose(); tools?.dispose(); timerControls?.dispose(); memo?.dispose(); flashcards?.dispose(); prayerHub?.dispose(); miniPlayer?.dispose(); pushSettings?.dispose(); ankiWidget.dispose(); dockCustomizer?.dispose(); workspace.dispose(); ambient.dispose(); dispose(); };
+  app.dispose = () => { atmosphere?.dispose(); tools?.dispose(); timerControls?.dispose(); memo?.dispose(); anatomy?.dispose(); flashcards?.dispose(); prayerHub?.dispose(); miniPlayer?.dispose(); pushSettings?.dispose(); ankiWidget.dispose(); dockCustomizer?.dispose(); workspace.dispose(); ambient.dispose(); dispose(); };
   initFocusRoom({ access: app.access }); // features/focus-room
   initTimePickers({
     getWidgetPositions: () => app.store.state.widgetPositions,
@@ -61,6 +62,7 @@ export function bootstrap(options) {
   prayerHub=createLibrary(app);
   memo=createMemo(app);
   flashcards=createFlashcards(app);
+  anatomy=createAnatomy({...app,flashcards});
   miniPlayer=createMiniPlayer(app);
   timerControls=createTimerControls(app);
   tools=createTools(app);

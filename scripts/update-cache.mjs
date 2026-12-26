@@ -24,6 +24,8 @@ const assets = [
     .filter((f) => f.endsWith(".woff"))
     .sort()
     .map((f) => "./" + f),
+  ...(await files("assets/anatomy"))
+    .sort().map((f) => "./" + f),
   ...(await files("css"))
     .filter((f) => f.endsWith(".css"))
     .sort()

@@ -45,6 +45,8 @@ export const fresh = () => ({
   prayerHub: false,
   memoView: false,
   flashcardsView: false,
+  anatomyView: false,
+  anatomyProgress: {},
   memos: [],
   books: [],
   tools: {noteHtml:"",todos:[],strokes:[]},
