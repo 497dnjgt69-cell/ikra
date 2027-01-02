@@ -1,4 +1,4 @@
-const CACHE = "ikra-v1.27.3-header";
+const CACHE = "ikra-v1.27.4-theme-dropdown";
 
 const CORE = [
   "./",
