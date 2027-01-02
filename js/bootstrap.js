@@ -41,7 +41,7 @@ export function bootstrap(options) {
   const ankiWidget=createAnkiWidget({store:app.store}); // ui/workspace
   const ambient = initAmbientSounds();
   const dispose = app.dispose;
-  app.dispose = () => { journal?.dispose(); atmosphere?.dispose(); tools?.dispose(); timerControls?.dispose(); memo?.dispose(); anatomy?.dispose(); flashcards?.dispose(); prayerHub?.dispose(); miniPlayer?.dispose(); pushSettings?.dispose(); ankiWidget.dispose(); dockCustomizer?.dispose(); workspace.dispose(); ambient.dispose(); dispose(); };
+  app.dispose = () => { stopGroup();group.remove();journal?.dispose(); atmosphere?.dispose(); tools?.dispose(); timerControls?.dispose(); memo?.dispose(); anatomy?.dispose(); flashcards?.dispose(); prayerHub?.dispose(); miniPlayer?.dispose(); pushSettings?.dispose(); ankiWidget.dispose(); dockCustomizer?.dispose(); workspace.dispose(); ambient.dispose(); dispose(); };
   initFocusRoom({ access: app.access }); // features/focus-room
   initTimePickers({
     getWidgetPositions: () => app.store.state.widgetPositions,
@@ -65,6 +65,22 @@ export function bootstrap(options) {
   flashcards=createFlashcards(app);
   anatomy=createAnatomy({...app,flashcards});
   journal=createJournal(app);
+  const group=document.createElement('div');
+  group.id='library-tools';
+  const library=document.querySelector('#prayerstart');
+  library.after(group);
+  group.append(...document.querySelectorAll('#memo-tab,#flashcards-tab,#anatomy-tab,#journal-tab'));
+  library.setAttribute('aria-controls','library-hub library-tools');
+  const syncGroup=()=>{
+    const s=app.store.state;
+    const open=!!(s.prayerHub||s.memoView||s.flashcardsView);
+    if(group.inert===!open && library.hasAttribute('aria-expanded'))return;
+    group.inert=!open;
+    group.setAttribute('aria-hidden',String(!open));
+    library.setAttribute('aria-expanded',String(open));
+  };
+  syncGroup();
+  const stopGroup=app.store.subscribe(syncGroup);
   miniPlayer=createMiniPlayer(app);
   timerControls=createTimerControls(app);
   tools=createTools(app);
