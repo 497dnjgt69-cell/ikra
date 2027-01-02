@@ -1,4 +1,4 @@
-const CACHE = "ikra-v1.27.1-anatomy-preview";
+const CACHE = "ikra-v1.27.2-library-tools";
 
 const CORE = [
   "./",
@@ -182,6 +182,7 @@ const CORE = [
   "./js/ui/kerahat.js",
   "./js/ui/library.js",
   "./js/ui/memo.js",
+  "./js/ui/journal.js",
   "./js/ui/mini-player.js",
   "./js/ui/mobile-widgets.js",
   "./js/ui/notifications.js",
