@@ -56,3 +56,11 @@ body .theme-picker{gap:2px;align-items:center}
 @media(prefers-reduced-motion:reduce){.theme-picker,.theme-options{transition:none;transform:none}}
 .theme-slot{width:238px;flex:0 0 238px;display:flex;justify-content:flex-start}
 
+
+/* Keep a small desktop inset until the theme choices expand. */
+@media (min-width: 961px) {
+  .header > .row .theme-slot:has(.theme-picker:not(.is-open)) {
+    width: 90px;
+    flex-basis: 90px;
+  }
+}
