@@ -9,13 +9,13 @@
 .memo-grid .memo-badge{grid-column:1;justify-self:start;margin-top:5px;padding:3px 8px}
 .memo-top{margin-bottom:12px}.memo-filters{gap:8px;margin:14px 0}
 /* Inline disclosure expands towards the right, inside a reserved header slot. */
-.theme-picker{box-sizing:border-box;justify-self:start;justify-content:flex-start;width:52px;max-width:100%;overflow:hidden;transition:width .22s ease;flex-shrink:0}
-.header>.row{min-width:0}.theme-picker.is-open{width:238px}
+.theme-picker{box-sizing:border-box;justify-self:start;justify-content:flex-start;width:52px;max-width:100%;position:relative;overflow:visible;flex-shrink:0}
+.header>.row{min-width:0}.theme-picker.is-open{z-index:9}
 .theme-choice{flex:0 0 44px;width:44px;height:44px;cursor:pointer}
 body .theme-picker{gap:2px;align-items:center}
 .theme-choice svg{display:block;width:22px;height:22px;stroke-width:1.75;flex-shrink:0}
-.theme-options{display:flex;gap:2px;opacity:0;visibility:hidden;transform:translateX(-10px);transition:opacity .18s,transform .22s,visibility .22s}
-.theme-picker.is-open .theme-options{opacity:1;visibility:visible;transform:translateX(0)}
+.theme-options{display:flex;gap:2px;opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .18s,transform .22s,visibility .22s}
+.theme-picker.is-open .theme-options{opacity:1;visibility:visible;transform:translateY(0)}
 .theme-choice:focus-visible{outline:2px solid var(--fg);outline-offset:-3px}
 .prayer-coming-soon{text-align:center;padding:70px 20px}.prayer-coming-soon p{color:var(--muted);font-size:15px}
 /* Keep today's progress and period totals visible; optional detail stays folded. */
@@ -54,13 +54,22 @@ body .theme-picker{gap:2px;align-items:center}
  .anki-dashboard .anki-hero{gap:12px;padding:12px}.anki-dashboard .anki-reward{padding:10px 8px}
 }
 @media(prefers-reduced-motion:reduce){.theme-picker,.theme-options{transition:none;transform:none}}
-.theme-slot{width:238px;flex:0 0 238px;display:flex;justify-content:flex-start}
-
-
-/* Keep a small desktop inset until the theme choices expand. */
-@media (min-width: 961px) {
-  .header > .row .theme-slot:has(.theme-picker:not(.is-open)) {
-    width: 90px;
-    flex-basis: 90px;
-  }
+.theme-slot { width:52px; flex:0 0 52px; display:flex; }
+@media (min-width:961px) {
+  .header > .row .theme-slot { width:90px; flex-basis:90px; }
+}
+.header .theme-options {
+  position:absolute;
+  top:calc(100% + 10px);
+  right:0;
+  flex-direction:column;
+  align-items:center;
+  padding:5px;
+  gap:4px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:var(--bg);
+  box-shadow:0 12px 32px #0002;
+  max-height:calc(100dvh - 126px);
+  overflow-y:auto;
 }
