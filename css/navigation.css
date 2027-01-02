@@ -104,3 +104,15 @@ body.memo-active #prayerelapsed {
   body .app .dock .button:hover svg { transform:none; }
 }
 
+
+#modes #library-tools {
+ display:flex;align-items:center;gap:2px;overflow:hidden;
+ max-width:420px;opacity:1;
+ transition:max-width .28s cubic-bezier(.22,1, .36,1),opacity .2s ease;
+}
+#modes #library-tools[inert]{max-width:0;opacity:0;pointer-events:none}
+#modes #library-tools button {white-space:nowrap;flex-shrink:0;letter-spacing:.025em}
+@media(max-width:700px){
+ #modes #library-tools{flex-wrap:wrap;justify-content:center;max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){#modes #library-tools{transition:none}}
