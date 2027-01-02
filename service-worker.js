@@ -99,7 +99,7 @@ const CORE = [
   "./css/prayer-focus.css",
   "./css/prayer-hub.css",
   "./css/prayer-panel.css",
-  "./css/refinements.css",
+  "./css/refinements.css?v=1.27.4",
   "./css/release-notes.css",
   "./css/timer-controls.css",
   "./css/tools.css",
